@@ -660,8 +660,17 @@
     </main>
 
     <!-- تذييل الصفحة (Footer) -->
-    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400 no-print mt-10">
-        مخيم أصحاب الأرض — نظام إدارة البيانات والأرشفة السحابية &copy; 2026
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center text-xs text-slate-600 dark:text-slate-300 no-print mt-10 space-y-2">
+        <p class="font-semibold">مخيم أصحاب الأرض — نظام إدارة البيانات والأرشفة السحابية &copy; 2026</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+            <span>تنفيذ: <strong class="text-emerald-700 dark:text-emerald-400">أ. محمد ماهر شرف</strong></span>
+            <span class="text-slate-400">|</span>
+            <a href="https://wa.me/972598283703" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full transition" dir="ltr">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                <span>00972598283703</span>
+            </a>
+        </div>
     </footer>
 
     <!-- نافذة إدارة الطرود المستلمة للأسرة -->
@@ -773,7 +782,7 @@
         const SCRIPT_URL_KEY = 'ashab_alard_google_script_url';
         const THEME_STORAGE_KEY = 'ashab_alard_theme_mode';
         const SYNC_EMAIL = 'mahershmohammed41@gmail.com';
-        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwyqnz1NNcvOKktZZAjEzpvw4-foPi9AldBw0t5os8xZ630ZhMnEanHPjXYFVhYN2zPuQ/exec';
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzJ74DMHkXqV50VEGec_AheRR_BlC-EfnpH6tlZNL99O1FcavwrPuVtASZ38eidqxMp/exec';
 
         // بيانات الدخول الإداري
         const ADMIN_CREDENTIALS = {
