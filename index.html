@@ -395,8 +395,9 @@
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
                             </div>
                             <div>
-                                <label for="phone" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال *</label>
-                                <input type="tel" id="phone" required pattern="05\d{8}" placeholder="0590000000"
+                                <label for="phone" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال (جوال / أوريدو) *</label>
+                                <input type="tel" id="phone" required maxlength="10" pattern="05[69]\d{7}" placeholder="0590000000 أو 0560000000"
+                                    title="يرجى إدخال رقم جوال (059) أو أوريدو (056) مكون من 10 أرقام"
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
                             </div>
                         </div>
@@ -623,8 +624,9 @@
                         </div>
 
                         <div>
-                            <label for="widow-phone" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال *</label>
-                            <input type="tel" id="widow-phone" required pattern="05\d{8}" placeholder="0590000000"
+                            <label for="widow-phone" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال (جوال / أوريدو) *</label>
+                            <input type="tel" id="widow-phone" required maxlength="10" pattern="05[69]\d{7}" placeholder="0590000000 أو 0560000000"
+                                title="يرجى إدخال رقم جوال (059) أو أوريدو (056) مكون من 10 أرقام"
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
                         </div>
 
@@ -782,7 +784,7 @@
         const SCRIPT_URL_KEY = 'ashab_alard_google_script_url';
         const THEME_STORAGE_KEY = 'ashab_alard_theme_mode';
         const SYNC_EMAIL = 'mahershmohammed41@gmail.com';
-        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzJ74DMHkXqV50VEGec_AheRR_BlC-EfnpH6tlZNL99O1FcavwrPuVtASZ38eidqxMp/exec';
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJaHHs2hRqBLCyGaTHPZZbyxRuDH1DF3eDpL0vnK6JRKD7lWb-kECpEPeKKYrQkMs6/exec';
 
         // بيانات الدخول الإداري
         const ADMIN_CREDENTIALS = {
