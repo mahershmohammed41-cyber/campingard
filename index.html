@@ -38,7 +38,6 @@
             margin: 0;
             padding: 0;
         }
-        /* تحسين التمرير */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -76,7 +75,7 @@
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         <span>مخيم أصحاب الأرض</span>
-                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v2.5</span>
+                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v2.8</span>
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">منظومة إدارة السكان والأرامل والطرود والمزامنة السحابية</p>
                 </div>
@@ -286,7 +285,7 @@
 
         <!-- ==================== صفحة المستفيد (تعرض بياناته والطرود الخاصة به فقط) ==================== -->
         <section id="resident-portal-section" class="hidden max-w-4xl mx-auto space-y-6">
-            <div id="resident-profile-container"></div>
+            <div id="resident-profile-container" class="space-y-6"></div>
         </section>
 
         <!-- ==================== لوحة الإدارة الكاملة (محمية بكلمة مرور) ==================== -->
@@ -302,6 +301,34 @@
                     </span>
                 </div>
                 <span id="last-saved-time" class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">آخر حفظ: الآن</span>
+            </div>
+
+            <!-- شريط وزر البحث السريع عن أي ساكن للتعديل أو الإضافة -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-blue-200 dark:border-blue-900/70 p-4 sm:p-5 no-print space-y-3">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-5 h-5 text-blue-500 absolute right-3.5 top-3.5"></i>
+                        <input type="text" id="admin-quick-search-input"
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeAdminQuickSearch(); }"
+                            placeholder="ابحث عن أي ساكن (بالاسم، رقم الهوية، الجوال، الزوجة، أو الأبناء) للتعديل أو إضافة طرد..."
+                            class="w-full pr-11 pl-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition text-sm font-medium">
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="executeAdminQuickSearch()"
+                            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-md shadow-blue-600/20 transition cursor-pointer">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                            <span>بحث عن ساكن</span>
+                        </button>
+                        <button type="button" id="clear-quick-search-btn" onclick="clearAdminQuickSearch()"
+                            class="hidden inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs px-4 py-3 rounded-2xl transition cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                            <span>مسح</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- نتائج البحث السريع (تظهر عند الضغط على زر البحث) -->
+                <div id="admin-quick-search-results" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5"></div>
             </div>
 
             <!-- بطاقات الإحصائيات الخمس -->
@@ -374,7 +401,7 @@
             <div id="families-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
                 <!-- نموذج إضافة / تعديل أسرة -->
-                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 no-print">
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6 no-print">
                     <div class="flex items-center justify-between mb-5 pb-3.5 border-b border-slate-100 dark:border-slate-800">
                         <h2 id="form-title" class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                             <i data-lucide="user-plus" class="w-5 h-5 text-emerald-600"></i>
@@ -385,144 +412,167 @@
                         </button>
                     </div>
 
-                    <form id="family-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                    <form id="family-form" onsubmit="handleFormSubmit(event)" class="space-y-5">
                         <input type="hidden" id="edit-id">
 
-                        <!-- اسم رب الأسرة -->
-                        <div>
-                            <label for="head-name" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">اسم رب الأسرة (رباعي) *</label>
-                            <input type="text" id="head-name" required placeholder="مثال: محمد أحمد محمود علي"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                        </div>
+                        <!-- المجموعة 1: البيانات الأساسية لرب الأسرة -->
+                        <div class="bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4 space-y-3.5">
+                            <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-800 dark:text-emerald-300 border-b border-slate-200/70 dark:border-slate-700/70 pb-2">
+                                <i data-lucide="id-card" class="w-4 h-4 text-emerald-600"></i>
+                                <span>1. البيانات الأساسية لرب الأسرة</span>
+                            </div>
 
-                        <!-- رقم الهوية ورقم الجوال -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label for="id-number" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الهوية *</label>
-                                <input type="text" id="id-number" required maxlength="9" pattern="\d{9}" placeholder="9 أرقام"
+                                <label for="head-name" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">اسم رب الأسرة (رباعي) *</label>
+                                <input type="text" id="head-name" required placeholder="مثال: محمد أحمد محمود علي"
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
                             </div>
-                            <div>
-                                <label for="phone" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال (جوال / أوريدو) *</label>
-                                <input type="tel" id="phone" required maxlength="10" pattern="05[69]\d{7}" placeholder="0590000000 أو 0560000000"
-                                    title="يرجى إدخال رقم جوال (059) أو أوريدو (056) مكون من 10 أرقام"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                            </div>
-                        </div>
 
-                        <!-- حالة الإقامة ونوع الإقامة -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="residency-status" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">حالة الإقامة *</label>
-                        <!-- مكان السكن الحالي وحالة السكن الأصلي -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="current-housing-location" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">مكان السكن الحالي *</label>
-                                <input type="text" id="current-housing-location" required placeholder="مثال: دير البلح - مخيم أصحاب الأرض"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                            </div>
-                            <div>
-                                <label for="original-housing-status" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">حالة السكن الأصلي *</label>
-                                <select id="original-housing-status" required
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                                    <option value="هدم كلي">هدم كلي</option>
-                                    <option value="هدم جزئي">هدم جزئي</option>
-                                    <option value="جيد">جيد</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- حالة السكن الأصلي -->
-                        <div>
-                            <label for="original-housing-status" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">حالة السكن الأصلي *</label>
-                            <select id="original-housing-status" required
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                                <option value="هدم كلي">هدم كلي</option>
-                                <option value="هدم جزئي">هدم جزئي</option>
-                                <option value="سيء">سيء</option>
-                                <option value="جيد">جيد</option>
-                            </select>
-                        </div>
-
-                        <!-- عدد الأفراد والحالة الاجتماعية -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="family-size" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">عدد أفراد الأسرة *</label>
-                                <input type="number" id="family-size" required min="1" max="30" placeholder="مثال: 6"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                            </div>
-                            <div>
-                                <label for="marital-status" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">الحالة الاجتماعية *</label>
-                                <select id="marital-status" onchange="toggleWifeFields()"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                                    <option value="متزوج">متزوج</option>
-                                    <option value="أرمل">أرمل</option>
-                                    <option value="مطلق">مطلق</option>
-                                    <option value="أعزب">أعزب</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- بيانات الزوجة (تظهر تلقائياً عند اختيار متزوج) -->
-                        <div id="wife-details-box" class="bg-pink-50/80 dark:bg-pink-950/30 border border-pink-200 dark:border-pink-900/70 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center gap-1.5 text-xs font-extrabold text-pink-900 dark:text-pink-300">
-                                <i data-lucide="user" class="w-4 h-4 text-pink-600 dark:text-pink-400"></i>
-                                <span>بيانات الزوجة</span>
-                            </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label for="wife-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">اسم الزوجة (رباعي)</label>
-                                    <input type="text" id="wife-name" placeholder="الاسم الرباعي للزوجة"
-                                        class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-pink-400 outline-none transition text-xs">
+                                    <label for="id-number" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الهوية (9 أرقام) *</label>
+                                    <input type="text" id="id-number" required maxlength="9" pattern="\d{9}" placeholder="400000000"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm font-semibold">
                                 </div>
                                 <div>
-                                    <label for="wife-id-number" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">رقم هوية الزوجة</label>
-                                    <input type="text" id="wife-id-number" maxlength="9" pattern="\d{9}" placeholder="9 أرقام"
-                                        class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-pink-400 outline-none transition text-xs">
+                                    <label for="phone" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال *</label>
+                                    <input type="tel" id="phone" required maxlength="10" pattern="05[69]\d{7}" placeholder="0590000000"
+                                        title="يرجى إدخال رقم جوال (059) أو أوريدو (056) مكون من 10 أرقام"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm font-semibold">
                                 </div>
                             </div>
                         </div>
 
-                        <!-- قسم إضافة أكثر من ابن/ابنة داخل النموذج الرئيسي -->
-                        <div class="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/70 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-1.5 text-xs font-extrabold text-blue-950 dark:text-blue-300">
-                                    <i data-lucide="baby" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
-                                    <span>بيانات الأبناء (إضافة أكثر من ابن)</span>
-                                </div>
-                                <button type="button" onclick="addChildRow()" class="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                    <span>إضافة ابن/ابنة</span>
-                                </button>
+                        <!-- المجموعة 2: بيانات السكن والإقامة -->
+                        <div class="bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4 space-y-3.5">
+                            <div class="flex items-center gap-2 text-xs font-extrabold text-blue-800 dark:text-blue-300 border-b border-slate-200/70 dark:border-slate-700/70 pb-2">
+                                <i data-lucide="home" class="w-4 h-4 text-blue-600"></i>
+                                <span>2. بيانات السكن والإقامة</span>
                             </div>
-                            <div id="children-rows-container" class="space-y-2.5"></div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="residency-status" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">حالة الإقامة *</label>
+                                    <select id="residency-status" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
+                                        <option value="نازح">نازح</option>
+                                        <option value="مقيم">مقيم</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="housing-type" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">نوع الإقامة *</label>
+                                    <select id="housing-type" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
+                                        <option value="خيمة">خيمة</option>
+                                        <option value="غرفة">غرفة</option>
+                                        <option value="شقة">شقة</option>
+                                        <option value="مستضاف">مستضاف</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="current-housing-location" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">مكان السكن الحالي *</label>
+                                    <input type="text" id="current-housing-location" required placeholder="مثال: دير البلح - المخيم"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
+                                </div>
+                                <div>
+                                    <label for="original-housing-status" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">حالة السكن الأصلي *</label>
+                                    <select id="original-housing-status" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
+                                        <option value="هدم كلي">هدم كلي</option>
+                                        <option value="هدم جزئي">هدم جزئي</option>
+                                        <option value="جيد">جيد</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- الحالة الصحية -->
-                        <div>
-                            <label for="health-status" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">الحالة الصحية للأسرة</label>
-                            <select id="health-status"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                                <option value="سليمة">سليمة</option>
-                                <option value="أمراض مزمنة">أمراض مزمنة</option>
-                                <option value="إعاقة حركية/ذهنية">إعاقة حركية/ذهنية</option>
-                                <option value="جريح حرب">جريح حرب</option>
-                                <option value="حامل / مرضع">حامل / مرضع</option>
-                            </select>
+                        <!-- المجموعة 3: أفراد الأسرة والحالة الاجتماعية والصحية -->
+                        <div class="bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4 space-y-3.5">
+                            <div class="flex items-center gap-2 text-xs font-extrabold text-amber-800 dark:text-amber-300 border-b border-slate-200/70 dark:border-slate-700/70 pb-2">
+                                <i data-lucide="users" class="w-4 h-4 text-amber-600"></i>
+                                <span>3. تفاصيل الأسرة والحالة الصحية</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label for="family-size" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">عدد الأفراد *</label>
+                                    <input type="number" id="family-size" required min="1" max="30" placeholder="6"
+                                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm text-center font-bold">
+                                </div>
+                                <div>
+                                    <label for="marital-status" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">الحالة الاجتماعية *</label>
+                                    <select id="marital-status" onchange="toggleWifeFields()"
+                                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
+                                        <option value="متزوج">متزوج</option>
+                                        <option value="أرمل">أرمل</option>
+                                        <option value="مطلق">مطلق</option>
+                                        <option value="أعزب">أعزب</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="health-status" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">الحالة الصحية</label>
+                                    <select id="health-status"
+                                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
+                                        <option value="سليمة">سليمة</option>
+                                        <option value="أمراض مزمنة">أمراض مزمنة</option>
+                                        <option value="إعاقة حركية/ذهنية">إعاقة حركية/ذهنية</option>
+                                        <option value="جريح حرب">جريح حرب</option>
+                                        <option value="حامل / مرضع">حامل / مرضع</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- بيانات الزوجة -->
+                            <div id="wife-details-box" class="bg-pink-50/90 dark:bg-pink-950/30 border border-pink-200 dark:border-pink-900/70 rounded-xl p-3.5 space-y-2.5">
+                                <div class="flex items-center gap-1.5 text-xs font-extrabold text-pink-900 dark:text-pink-300">
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-pink-600"></i>
+                                    <span>بيانات الزوجة</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label for="wife-name" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">اسم الزوجة (رباعي)</label>
+                                        <input type="text" id="wife-name" placeholder="الاسم الرباعي للزوجة"
+                                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-pink-400 outline-none transition text-xs">
+                                    </div>
+                                    <div>
+                                        <label for="wife-id-number" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">رقم هوية الزوجة</label>
+                                        <input type="text" id="wife-id-number" maxlength="9" pattern="\d{9}" placeholder="9 أرقام"
+                                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-pink-400 outline-none transition text-xs">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- بيانات الأبناء -->
+                            <div class="bg-blue-50/90 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/70 rounded-xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5 text-xs font-extrabold text-blue-950 dark:text-blue-300">
+                                        <i data-lucide="baby" class="w-3.5 h-3.5 text-blue-600"></i>
+                                        <span>بيانات الأبناء</span>
+                                    </div>
+                                    <button type="button" onclick="addChildRow()" class="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        <span>إضافة ابن/ابنة</span>
+                                    </button>
+                                </div>
+                                <div id="children-rows-container" class="space-y-2"></div>
+                            </div>
                         </div>
 
-                        <!-- سجل الطرود والمساعدات المستلمة -->
-                        <div class="bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/70 rounded-2xl p-4 space-y-3">
+                        <!-- المجموعة 4: الطرود والملاحظات -->
+                        <div class="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/70 rounded-2xl p-4 space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-extrabold text-emerald-950 dark:text-emerald-300 flex items-center gap-1.5">
-                                    <i data-lucide="package" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-                                    <span>الطرود والمساعدات المستلمة</span>
+                                    <i data-lucide="package" class="w-4 h-4 text-emerald-600"></i>
+                                    <span>4. الطرود والمساعدات المستلمة</span>
                                 </span>
-                                <span class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">يمكن إضافة عدة طرود</span>
+                                <span class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">اختياري</span>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                                <input type="text" id="form-parcel-type" placeholder="نوع الطرد (مثال: غذائي...)"
+                                <input type="text" id="form-parcel-type" placeholder="نوع الطرد (غذائي، صحي...)"
                                     class="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-xs">
                                 <input type="date" id="form-parcel-date"
                                     class="sm:col-span-4 px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-xs">
@@ -533,13 +583,12 @@
                             </div>
 
                             <div id="form-parcels-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
-                        </div>
 
-                        <!-- ملاحظات إضافية -->
-                        <div>
-                            <label for="notes" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">ملاحظات إضافية</label>
-                            <textarea id="notes" rows="2" placeholder="أي تفاصيل إضافية مهمة..."
-                                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm"></textarea>
+                            <div class="pt-2 border-t border-emerald-200/60 dark:border-emerald-800/50">
+                                <label for="notes" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">ملاحظات إضافية</label>
+                                <textarea id="notes" rows="2" placeholder="أي تفاصيل إضافية مهمة..."
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-xs"></textarea>
+                            </div>
                         </div>
 
                         <!-- زر الحفظ -->
@@ -556,7 +605,7 @@
                         <div class="relative">
                             <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
                             <input type="text" id="search-input" oninput="renderFamilies()"
-                                placeholder="ابحث بالاسم، الهوية، الجوال، الإقامة، السكن الأصلي، أو هوية ابن..."
+                                placeholder="ابحث بالاسم، الهوية، الجوال، الإقامة، السكن، أو هوية ابن..."
                                 class="w-full pr-11 pl-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -600,7 +649,7 @@
 
             <!-- ==================== قسم تسجيل الأرامل ==================== -->
             <div id="widows-section" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-purple-200 dark:border-purple-900/60 p-6 no-print">
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-purple-200 dark:border-purple-900/60 p-5 sm:p-6 no-print">
                     <div class="flex items-center justify-between mb-5 pb-3.5 border-b border-slate-100 dark:border-slate-800">
                         <h2 id="widow-form-title" class="text-lg font-extrabold text-purple-950 dark:text-purple-300 flex items-center gap-2">
                             <i data-lucide="user-plus" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
@@ -614,97 +663,108 @@
                     <form id="widow-form" onsubmit="handleWidowSubmit(event)" class="space-y-4">
                         <input type="hidden" id="widow-edit-id">
 
-                        <div>
-                            <label for="widow-name" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">اسم الأرملة (رباعي) *</label>
-                            <input type="text" id="widow-name" required placeholder="مثال: فاطمة حسن سالم أبو عمر"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
-                        </div>
-
-                        <div>
-                            <label for="widow-birth-date" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">تاريخ الميلاد *</label>
-                            <input type="date" id="widow-birth-date" required
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
-                        </div>
-
-                        <div>
-                            <label for="widow-id-number" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الهوية *</label>
-                            <input type="text" id="widow-id-number" required maxlength="9" pattern="\d{9}" placeholder="9 أرقام"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
-                        </div>
-
-                        <div>
-                            <label for="widow-phone" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال (جوال / أوريدو) *</label>
-                            <input type="tel" id="widow-phone" required maxlength="10" pattern="05[69]\d{7}" placeholder="0590000000 أو 0560000000"
-                                title="يرجى إدخال رقم جوال (059) أو أوريدو (056) مكون من 10 أرقام"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
-                        </div>
-
-                        <!-- حالة الإقامة ونوع الإقامة للأرملة -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="widow-residency-status" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">حالة الإقامة *</label>
-                                <select id="widow-residency-status" required
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
-                                    <option value="نازح">نازح</option>
-                                    <option value="مقيم">مقيم</option>
-                                </select>
+                        <!-- المجموعة 1: البيانات الشخصية للأرملة -->
+                        <div class="bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/70 dark:border-purple-900/60 rounded-2xl p-4 space-y-3">
+                            <div class="text-xs font-extrabold text-purple-900 dark:text-purple-300 border-b border-purple-200/60 dark:border-purple-900/50 pb-1.5">
+                                1. البيانات الشخصية للأرملة
                             </div>
-                            <div>
-                                <label for="widow-housing-type" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">نوع الإقامة *</label>
-                                <select id="widow-housing-type" required
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
-                                    <option value="خيمة">خيمة</option>
-                                    <option value="غرفة">غرفة</option>
-                                    <option value="شقة">شقة</option>
-                                    <option value="مستضاف">مستضاف</option>
-                                </select>
-                            </div>
-                        </div>
 
-                        <!-- حالة السكن الأصلي للأرملة -->
-                        <div>
-                            <label for="widow-original-housing-status" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">حالة السكن الأصلي *</label>
-                            <select id="widow-original-housing-status" required
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
-                                <option value="هدم كلي">هدم كلي</option>
-                                <option value="هدم جزئي">هدم جزئي</option>
-                                <option value="سيء">سيء</option>
-                                <option value="جيد">جيد</option>
-                            </select>
-                        </div>
-
-                        <!-- عدد أفراد الأسرة والحالة الصحية للأرملة -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label for="widow-family-size" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">عدد أفراد الأسرة *</label>
-                                <input type="number" id="widow-family-size" required min="1" max="30" placeholder="مثال: 4"
+                                <label for="widow-name" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">اسم الأرملة (رباعي) *</label>
+                                <input type="text" id="widow-name" required placeholder="مثال: فاطمة حسن سالم أبو عمر"
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
                             </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="widow-id-number" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الهوية *</label>
+                                    <input type="text" id="widow-id-number" required maxlength="9" pattern="\d{9}" placeholder="9 أرقام"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm font-semibold">
+                                </div>
+                                <div>
+                                    <label for="widow-phone" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال *</label>
+                                    <input type="tel" id="widow-phone" required maxlength="10" pattern="05[69]\d{7}" placeholder="0590000000"
+                                        title="يرجى إدخال رقم جوال (059) أو أوريدو (056) مكون من 10 أرقام"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm font-semibold">
+                                </div>
+                            </div>
+
                             <div>
-                                <label for="widow-health-status" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">الحالة الصحية</label>
-                                <select id="widow-health-status"
+                                <label for="widow-birth-date" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">تاريخ الميلاد *</label>
+                                <input type="date" id="widow-birth-date" required
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
-                                    <option value="سليمة">سليمة</option>
-                                    <option value="أمراض مزمنة">أمراض مزمنة</option>
-                                    <option value="إعاقة حركية/ذهنية">إعاقة حركية/ذهنية</option>
-                                    <option value="جريح حرب">جريح حرب</option>
-                                    <option value="حامل / مرضع">حامل / مرضع</option>
-                                </select>
                             </div>
                         </div>
 
-                        <!-- سجل الطرود والمساعدات المستلمة للأرملة -->
+                        <!-- المجموعة 2: السكن والأسرة والحالة الصحية للأرملة -->
+                        <div class="bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4 space-y-3">
+                            <div class="text-xs font-extrabold text-slate-800 dark:text-slate-200 border-b border-slate-200/70 dark:border-slate-700/70 pb-1.5">
+                                2. بيانات السكن والأسرة
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label for="widow-residency-status" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">حالة الإقامة *</label>
+                                    <select id="widow-residency-status" required
+                                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-xs">
+                                        <option value="نازح">نازح</option>
+                                        <option value="مقيم">مقيم</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="widow-housing-type" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">نوع الإقامة *</label>
+                                    <select id="widow-housing-type" required
+                                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-xs">
+                                        <option value="خيمة">خيمة</option>
+                                        <option value="غرفة">غرفة</option>
+                                        <option value="شقة">شقة</option>
+                                        <option value="مستضاف">مستضاف</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="widow-original-housing-status" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">السكن الأصلي *</label>
+                                    <select id="widow-original-housing-status" required
+                                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-xs">
+                                        <option value="هدم كلي">هدم كلي</option>
+                                        <option value="هدم جزئي">هدم جزئي</option>
+                                        <option value="سيء">سيء</option>
+                                        <option value="جيد">جيد</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="widow-family-size" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">عدد أفراد الأسرة *</label>
+                                    <input type="number" id="widow-family-size" required min="1" max="30" placeholder="4"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm text-center font-bold">
+                                </div>
+                                <div>
+                                    <label for="widow-health-status" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">الحالة الصحية</label>
+                                    <select id="widow-health-status"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition text-sm">
+                                        <option value="سليمة">سليمة</option>
+                                        <option value="أمراض مزمنة">أمراض مزمنة</option>
+                                        <option value="إعاقة حركية/ذهنية">إعاقة حركية/ذهنية</option>
+                                        <option value="جريح حرب">جريح حرب</option>
+                                        <option value="حامل / مرضع">حامل / مرضع</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- المجموعة 3: الطرود للأرملة -->
                         <div class="bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/70 rounded-2xl p-4 space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-extrabold text-purple-950 dark:text-purple-300 flex items-center gap-1.5">
                                     <i data-lucide="package" class="w-4 h-4 text-purple-600 dark:text-purple-400"></i>
-                                    <span>الطرود والمساعدات المستلمة</span>
+                                    <span>3. الطرود والمساعدات المستلمة</span>
                                 </span>
-                                <span class="text-[11px] text-purple-700 dark:text-purple-400 font-semibold">يمكن إضافة عدة طرود</span>
+                                <span class="text-[11px] text-purple-700 dark:text-purple-400 font-semibold">اختياري</span>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                                <input type="text" id="widow-form-parcel-type" placeholder="نوع الطرد (مثال: غذائي...)"
+                                <input type="text" id="widow-form-parcel-type" placeholder="نوع الطرد (غذائي، صحي...)"
                                     class="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none text-xs">
                                 <input type="date" id="widow-form-parcel-date"
                                     class="sm:col-span-4 px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none text-xs">
@@ -871,7 +931,7 @@
         const SCRIPT_URL_KEY = 'ashab_alard_google_script_url';
         const THEME_STORAGE_KEY = 'ashab_alard_theme_mode';
         const SYNC_EMAIL = 'mahershmohammed41@gmail.com';
-        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzA_RmS4LbArWwluzopM_a4zxUosQpWZrQ956DdH9kHKNyEnp-NAPsBsCmFB3lR15mYaw/exec';
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxTdLYIziLffeqM7FiFa4XhTFEASkAr9Zetrp0NwoeoDjYXjfoRncnl2986iG0fABQ9Nw/exec';
 
         // بيانات الدخول الإداري
         const ADMIN_CREDENTIALS = {
@@ -898,7 +958,6 @@
             renderWidowFormParcels([]);
             showPortalLanding();
             updateCloudSyncBadge();
-            // جلب أحدث البيانات من السحابة تلقائياً لكي تظهر لجميع السكان والإدارة
             await fetchFromGoogleDrive(false);
         };
 
@@ -1039,7 +1098,6 @@
             }
 
             errorEl.classList.add('hidden');
-            // تحديث البيانات من السحابة قبل البحث لضمان ظهور أحدث الطرود
             await fetchFromGoogleDrive(false);
 
             const matchedFamily = families.find(f =>
@@ -1118,6 +1176,104 @@
                             <div>
                                 <span class="inline-block bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-xs font-bold px-4 py-2 rounded-2xl">
                                     إجمالي الطرود المستلمة: ${parcels.length}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                            <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                                <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">حالة ونوع الإقامة</span>
+                                <strong class="text-slate-900 dark:text-white">${escapeHtml(family.residencyStatus || 'نازح')} - ${escapeHtml(family.housingType || 'خيمة')}</strong>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                                <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">مكان السكن الحالي</span>
+                                <strong class="text-slate-900 dark:text-white">${escapeHtml(family.currentHousingLocation || 'غير محدد')}</strong>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                                <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">حالة السكن الأصلي</span>
+                                <strong class="text-slate-900 dark:text-white">${escapeHtml(family.originalHousingStatus || 'غير محدد')}</strong>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                                <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">عدد الأفراد والحالة الصحية</span>
+                                <strong class="text-slate-900 dark:text-white">${family.familySize || 1} أفراد — ${escapeHtml(family.healthStatus || 'سليمة')}</strong>
+                            </div>
+                        </div>
+
+                        ${family.maritalStatus === 'متزوج' && (family.wifeName || family.wifeIdNumber) ? `
+                            <div class="bg-pink-50/70 dark:bg-pink-950/30 border border-pink-200 dark:border-pink-900/60 rounded-2xl p-4 text-xs text-slate-800 dark:text-slate-200">
+                                <strong>بيانات الزوجة:</strong> ${escapeHtml(family.wifeName || '-')} (رقم الهوية: ${escapeHtml(family.wifeIdNumber || '-')})
+                            </div>
+                        ` : ''}
+
+                        ${children.length > 0 ? `
+                            <div class="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 rounded-2xl p-4 space-y-2">
+                                <h3 class="text-sm font-extrabold text-blue-950 dark:text-blue-300">الأبناء المسجلون (${children.length})</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                    ${children.map(ch => `
+                                        <div class="bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-xl p-3">
+                                            <p class="font-bold text-slate-900 dark:text-white">${escapeHtml(ch.name)} (${escapeHtml(ch.gender || '-')})</p>
+                                            <p class="text-slate-500 dark:text-slate-400 mt-0.5">هوية: ${escapeHtml(ch.idNumber || '-')} | ميلاد: ${escapeHtml(ch.birthDate || '-')}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="space-y-3">
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i data-lucide="package-check" class="w-5 h-5 text-emerald-600"></i>
+                                <span>سجل الطرود والمساعدات المستلمة (${parcels.length})</span>
+                            </h3>
+                            ${parcels.length === 0 ? `
+                                <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 rounded-2xl p-4 text-sm">
+                                    لم يتم تسجيل أي طرود مستلمة لهذه الأسرة حتى الآن.
+                                </div>
+                            ` : `
+                                <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl">
+                                    <table class="w-full text-right text-sm">
+                                        <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs">
+                                            <tr>
+                                                <th class="py-3 px-4">#</th>
+                                                <th class="py-3 px-4">نوع الطرد / المساعدة</th>
+                                                <th class="py-3 px-4">تاريخ الاستلام</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                            ${parcels.map((p, index) => `
+                                                <tr>
+                                                    <td class="py-3 px-4 font-bold">${index + 1}</td>
+                                                    <td class="py-3 px-4 font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(p.type)}</td>
+                                                    <td class="py-3 px-4 text-slate-600 dark:text-slate-400">${escapeHtml(p.date)}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (widow) {
+                const widowParcels = Array.isArray(widow.parcels) ? widow.parcels : [];
+                html += `
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-purple-200 dark:border-purple-800 p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                            <div>
+                                <span class="inline-flex items-center gap-1 bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                                    ملف الأرملة المسجل
+                                </span>
+                                <h2 class="text-2xl font-black text-slate-900 dark:text-white">${escapeHtml(widow.name)}</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">رقم الهوية: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(widow.idNumber)}</strong> | الجوال: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(widow.phone)}</strong></p>
+                            </div>
+                            <div>
+                                <span class="inline-block bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-800 text-xs font-bold px-4 py-2 rounded-2xl">
+                                    إجمالي الطرود المستلمة: ${widowParcels.length}
+                                </span>
+                            </div>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
                             <div class="bg-purple-50/70 dark:bg-purple-950/30 rounded-2xl p-4 border border-purple-200 dark:border-purple-800">
                                 <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">تاريخ الميلاد</span>
@@ -1148,7 +1304,7 @@
                             </h3>
                             ${widowParcels.length === 0 ? `
                                 <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 rounded-2xl p-4 text-sm">
-                                    لم يتم تسجيل أي طرود مستلمة لهذه الأسرة حتى الآن.
+                                    لم يتم تسجيل أي طرود مستلمة لهذا السجل حتى الآن.
                                 </div>
                             ` : `
                                 <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl">
@@ -1179,6 +1335,7 @@
 
             container.innerHTML = html;
         }
+
         // إدارة الطرود داخل نموذج الأرامل
         let widowFormTempParcels = [];
 
@@ -1353,25 +1510,18 @@
                 const parcels = Array.isArray(w.parcels) ? w.parcels : [];
                 const latestParcel = parcels.length > 0 ? parcels[parcels.length - 1] : null;
                 return `
-                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-purple-200 dark:border-purple-900/60 p-4 space-y-2.5">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-purple-200 dark:border-purple-900/60 p-5 hover:border-purple-400 transition space-y-3.5">
                     <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
+                        <div class="space-y-1.5">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(w.name)}</h3>
                                 <span class="bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(w.residencyStatus || 'نازح')}</span>
                                 <span class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(w.housingType || 'خيمة')}</span>
                                 <span class="bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold px-2.5 py-0.5 rounded-full">سكن أصلي: ${escapeHtml(w.originalHousingStatus || 'غير محدد')}</span>
                             </div>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-                                هوية: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(w.idNumber)}</strong> |
-                                الميلاد: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(w.birthDate)}</strong> |
-                                الجوال: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(w.phone)}</strong> |
-                                الأفراد: <strong class="text-slate-800 dark:text-slate-200">${w.familySize || 1}</strong> |
-                                الصحة: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(w.healthStatus || 'سليمة')}</strong>
-                            </p>
                         </div>
                         <div class="flex items-center gap-1.5 no-print">
-                            <span class="bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-bold px-2.5 py-1 rounded-xl">
+                            <span class="bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-bold px-3 py-1.5 rounded-xl">
                                 الطرود (${parcels.length})
                             </span>
                             <button type="button" onclick="editWidow('${w.id}')" class="p-2 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/60 rounded-xl transition cursor-pointer" title="تعديل">
@@ -1382,6 +1532,30 @@
                             </button>
                         </div>
                     </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs bg-purple-50/40 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/50 rounded-2xl p-3">
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">رقم الهوية</span>
+                            <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(w.idNumber)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">تاريخ الميلاد</span>
+                            <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(w.birthDate)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">رقم الجوال</span>
+                            <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(w.phone)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">عدد الأفراد</span>
+                            <strong class="text-slate-800 dark:text-slate-200">${w.familySize || 1} أفراد</strong>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <span class="text-slate-400 block text-[11px]">الحالة الصحية</span>
+                            <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(w.healthStatus || 'سليمة')}</strong>
+                        </div>
+                    </div>
+
                     <div class="text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
                         ${latestParcel ? `آخر طرد: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(latestParcel.type)}</strong> (${escapeHtml(latestParcel.date)})` : 'لم يتم استلام طرود بعد'}
                     </div>
@@ -1649,6 +1823,117 @@
             safeCreateIcons();
         }
 
+        // البحث الشامل السريع من أعلى لوحة الإدارة (يشمل الأسر والأرامل)
+        function executeAdminQuickSearch() {
+            const inputEl = document.getElementById('admin-quick-search-input');
+            const resultsEl = document.getElementById('admin-quick-search-results');
+            const clearBtn = document.getElementById('clear-quick-search-btn');
+            const query = (inputEl?.value || '').trim().toLowerCase();
+
+            if (!query) {
+                showToast('اكتب اسم الساكن أو رقم الهوية أو الجوال للبحث');
+                inputEl?.focus();
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+
+            const matchedFamilies = families.filter(fam => {
+                const childrenText = (fam.children || []).map(c => `${c.name} ${c.idNumber || ''}`).join(' ').toLowerCase();
+                return (
+                    (fam.headName || '').toLowerCase().includes(query) ||
+                    (fam.idNumber || '').toLowerCase().includes(query) ||
+                    (fam.phone || '').toLowerCase().includes(query) ||
+                    (fam.wifeName || '').toLowerCase().includes(query) ||
+                    (fam.wifeIdNumber || '').toLowerCase().includes(query) ||
+                    childrenText.includes(query)
+                );
+            });
+
+            const matchedWidows = widows.filter(w =>
+                (w.name || '').toLowerCase().includes(query) ||
+                (w.idNumber || '').toLowerCase().includes(query) ||
+                (w.phone || '').toLowerCase().includes(query)
+            );
+
+            const totalFound = matchedFamilies.length + matchedWidows.length;
+            resultsEl.classList.remove('hidden');
+
+            if (totalFound === 0) {
+                resultsEl.innerHTML = `
+                    <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-center justify-between gap-2">
+                        <span>لا توجد أي سجلات مطابقة لعبارة البحث: <strong>"${escapeHtml(inputEl.value.trim())}"</strong></span>
+                        <button type="button" onclick="clearAdminQuickSearch()" class="underline font-bold cursor-pointer">إغلاق</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<p class="text-xs font-extrabold text-blue-800 dark:text-blue-300">نتائج البحث المطابقة (${totalFound}):</p><div class="space-y-2 max-h-72 overflow-y-auto">`;
+
+            matchedFamilies.forEach(fam => {
+                const parcelsCount = Array.isArray(fam.parcels) ? fam.parcels.length : 0;
+                html += `
+                    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold px-2 py-0.5 rounded-full">سجل أسرة</span>
+                                <strong class="text-sm text-slate-900 dark:text-white">${escapeHtml(fam.headName)}</strong>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">هوية: <strong>${escapeHtml(fam.idNumber)}</strong> | جوال: <strong>${escapeHtml(fam.phone)}</strong> | السكن: ${escapeHtml(fam.currentHousingLocation || '-')}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openParcelsModal('${fam.id}')" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+                                <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+                                <span>إضافة/عرض طرود (${parcelsCount})</span>
+                            </button>
+                            <button type="button" onclick="editFamily('${fam.id}')" class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>تعديل البيانات</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            matchedWidows.forEach(w => {
+                const parcelsCount = Array.isArray(w.parcels) ? w.parcels.length : 0;
+                html += `
+                    <div class="bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 text-[11px] font-bold px-2 py-0.5 rounded-full">سجل أرملة</span>
+                                <strong class="text-sm text-slate-900 dark:text-white">${escapeHtml(w.name)}</strong>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">هوية: <strong>${escapeHtml(w.idNumber)}</strong> | جوال: <strong>${escapeHtml(w.phone)}</strong> | الطرود: ${parcelsCount}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="switchMainTab('widows'); editWidow('${w.id}'); window.scrollTo({top: 0, behavior: 'smooth'});" class="inline-flex items-center gap-1 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>تعديل البيانات / إضافة طرد</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            resultsEl.innerHTML = html;
+            safeCreateIcons();
+        }
+
+        function clearAdminQuickSearch() {
+            const inputEl = document.getElementById('admin-quick-search-input');
+            const resultsEl = document.getElementById('admin-quick-search-results');
+            const clearBtn = document.getElementById('clear-quick-search-btn');
+            if (inputEl) inputEl.value = '';
+            if (resultsEl) {
+                resultsEl.innerHTML = '';
+                resultsEl.classList.add('hidden');
+            }
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
         // عرض قائمة الأسر في لوحة الإدارة
         function renderFamilies() {
             const searchTerm = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
@@ -1694,23 +1979,15 @@
                 const latestParcel = parcels.length > 0 ? parcels[parcels.length - 1] : null;
 
                 return `
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200 dark:border-slate-800 p-5 hover:border-emerald-300 dark:hover:border-emerald-700 transition space-y-3">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200 dark:border-slate-800 p-5 hover:border-emerald-300 dark:hover:border-emerald-700 transition space-y-3.5">
                         <div class="flex flex-wrap items-start justify-between gap-3">
-                            <div>
+                            <div class="space-y-1.5">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(fam.headName)}</h3>
                                     <span class="bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(fam.residencyStatus || 'نازح')}</span>
                                     <span class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(fam.housingType || 'خيمة')}</span>
-                                    <span class="bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full">السكن الحالي: ${escapeHtml(fam.currentHousingLocation || 'غير محدد')}</span>
                                     <span class="bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold px-2.5 py-0.5 rounded-full">سكن أصلي: ${escapeHtml(fam.originalHousingStatus || 'غير محدد')}</span>
                                 </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                                    هوية: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.idNumber)}</strong> |
-                                    جوال: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.phone)}</strong> |
-                                    الأفراد: <strong class="text-slate-800 dark:text-slate-200">${fam.familySize}</strong> |
-                                    الحالة: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.maritalStatus)}</strong> |
-                                    الصحة: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.healthStatus)}</strong>
-                                </p>
                             </div>
 
                             <div class="flex items-center gap-1.5 no-print">
@@ -1724,6 +2001,34 @@
                                 <button type="button" onclick="deleteFamily('${fam.id}')" class="p-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 rounded-xl transition cursor-pointer" title="حذف">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
+                            </div>
+                        </div>
+
+                        <!-- شبكة تفاصيل الأسرة المنظمة -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 rounded-2xl p-3">
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">رقم الهوية</span>
+                                <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.idNumber)}</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">رقم الجوال</span>
+                                <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.phone)}</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">مكان السكن الحالي</span>
+                                <strong class="text-blue-700 dark:text-blue-300">${escapeHtml(fam.currentHousingLocation || 'غير محدد')}</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">عدد الأفراد</span>
+                                <strong class="text-slate-800 dark:text-slate-200">${fam.familySize} أفراد</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">الحالة الاجتماعية</span>
+                                <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.maritalStatus)}</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">الحالة الصحية</span>
+                                <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.healthStatus)}</strong>
                             </div>
                         </div>
 
@@ -1943,7 +2248,6 @@
                     widows
                 };
 
-                // الإرسال بصيغة no-cors المتوافقة مع إعادة توجيه Google Apps Script بدون حظر CORS
                 await fetch(scriptUrl, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -1987,7 +2291,6 @@
                     families = data.families;
                     widows = Array.isArray(data.widows) ? data.widows : widows;
 
-                    // حفظ النسخة المحدثة محلياً دون إعادة رفعها
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(families));
                     localStorage.setItem(WIDOWS_STORAGE_KEY, JSON.stringify(widows));
 
