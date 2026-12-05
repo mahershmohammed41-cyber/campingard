@@ -8,6 +8,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="مخيم أصحاب الأرض">
     <title>تطبيق إدارة مخيم أصحاب الأرض</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='96' fill='%23ffffff' stroke='%231e293b' stroke-width='5'/%3E%3Cpath d='M 24 65 A 86 86 0 0 1 176 65' fill='none' stroke='%23047857' stroke-width='5'/%3E%3Cpath d='M 152 36 A 88 88 0 0 1 186 90' fill='none' stroke='%23dc2626' stroke-width='5'/%3E%3Cline x1='98' y1='25' x2='98' y2='95' stroke='%231e293b' stroke-width='3'/%3E%3Cpolygon points='98,27 156,43 98,59' fill='%23047857'/%3E%3Cpolygon points='98,27 156,37 98,37' fill='%230f172a'/%3E%3Cpolygon points='98,37 156,43 98,49' fill='%23ffffff'/%3E%3Cpolygon points='98,27 118,43 98,59' fill='%23dc2626'/%3E%3Cpath d='M 78 96 Q 100 68 122 96 Z' fill='%23eab308' stroke='%23854d0e' stroke-width='2'/%3E%3Crect x='76' y='96' width='48' height='16' fill='%230284c7'/%3E%3Cpolygon points='62,135 100,98 138,135' fill='%23f8fafc' stroke='%23334155' stroke-width='2.5'/%3E%3Cpolygon points='93,135 100,115 107,135' fill='%23334155'/%3E%3Cpath d='M 32 108 Q 52 148 100 150 Q 148 148 168 108' fill='none' stroke='%23d97706' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M 35 152 Q 100 176 165 152' fill='none' stroke='%23047857' stroke-width='4'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="logo.png">
     <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -69,13 +71,49 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <!-- شعار وعنوان المخيم -->
             <div class="flex items-center gap-3.5">
-                <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-3 rounded-2xl shadow-md shadow-emerald-900/15">
-                    <i data-lucide="tent" class="w-7 h-7"></i>
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white shadow-md shadow-emerald-900/15 border-2 border-emerald-700/80 overflow-hidden flex items-center justify-center shrink-0">
+                    <img id="camp-header-logo" src="logo.png" alt="شعار مخيم أصحاب الأرض"
+                        onerror="this.style.display='none'; document.getElementById('camp-header-logo-svg').classList.remove('hidden');"
+                        class="w-full h-full object-cover">
+                    <svg id="camp-header-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full">
+                        <circle cx="100" cy="100" r="96" fill="#ffffff"/>
+                        <path d="M 22 68 A 86 86 0 0 1 174 62" fill="none" stroke="#047857" stroke-width="5"/>
+                        <path d="M 148 34 A 88 88 0 0 1 186 92" fill="none" stroke="#dc2626" stroke-width="5"/>
+                        <!-- غصن الزيتون -->
+                        <path d="M 42 120 Q 26 78 52 38" fill="none" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/>
+                        <ellipse cx="34" cy="95" rx="8" ry="3.5" transform="rotate(-35 34 95)" fill="#15803d"/>
+                        <ellipse cx="31" cy="76" rx="8" ry="3.5" transform="rotate(-25 31 76)" fill="#15803d"/>
+                        <ellipse cx="37" cy="57" rx="8" ry="3.5" transform="rotate(-15 37 57)" fill="#15803d"/>
+                        <ellipse cx="47" cy="84" rx="7" ry="3" transform="rotate(30 47 84)" fill="#166534"/>
+                        <ellipse cx="49" cy="65" rx="7" ry="3" transform="rotate(35 49 65)" fill="#166534"/>
+                        <!-- علم فلسطين -->
+                        <line x1="94" y1="22" x2="94" y2="96" stroke="#1e293b" stroke-width="3"/>
+                        <polygon points="94,24 156,35 94,35" fill="#0f172a"/>
+                        <polygon points="94,35 156,41 94,47" fill="#ffffff"/>
+                        <polygon points="94,47 156,58 94,58" fill="#047857"/>
+                        <polygon points="94,24 116,41 94,58" fill="#dc2626"/>
+                        <!-- قبة الصخرة -->
+                        <path d="M 78 96 Q 100 66 122 96 Z" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+                        <rect x="76" y="96" width="48" height="15" fill="#0284c7"/>
+                        <!-- الخيام -->
+                        <polygon points="44,132 70,106 96,132" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+                        <polygon points="104,132 130,106 156,132" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+                        <polygon points="62,136 100,96 138,136" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+                        <polygon points="93,136 100,115 107,136" fill="#334155"/>
+                        <!-- الكوفية واليدان المحتضنتان -->
+                        <path d="M 26 92 L 50 116 L 34 128 L 18 106 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+                        <path d="M 174 92 L 150 116 L 166 128 L 182 106 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+                        <path d="M 38 118 Q 58 152 100 152 Q 142 152 162 118" fill="none" stroke="#d97706" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M 42 122 Q 62 146 100 146 Q 138 146 158 122" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                        <!-- اسم المخيم في أسفل الشعار -->
+                        <text x="100" y="174" text-anchor="middle" font-family="Tajawal, sans-serif" font-size="17" font-weight="900" fill="#0f172a">مخيم أصحاب الأرض</text>
+                        <path d="M 36 182 Q 100 194 164 182" fill="none" stroke="#047857" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         <span>مخيم أصحاب الأرض</span>
-                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v2.9</span>
+                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v3.1</span>
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">منظومة إدارة السكان والأرامل والطرود</p>
                 </div>
@@ -935,8 +973,8 @@
 
         // بيانات الدخول الإداري
         const ADMIN_CREDENTIALS = {
-            username: 'aragaza',
-            password: 'ardgaza2026'
+            username: 'ard',
+            password: 'ard2026'
         };
 
         let families = [];
