@@ -113,7 +113,7 @@
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         <span>مخيم أصحاب الأرض</span>
-                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v3.3</span>
+                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v3.4</span>
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">منظومة إدارة السكان والأرامل والطرود</p>
                 </div>
@@ -471,11 +471,16 @@
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label for="id-number" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الهوية (9 أرقام) *</label>
                                     <input type="text" id="id-number" required maxlength="9" pattern="\d{9}" placeholder="400000000"
                                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm font-semibold">
+                                </div>
+                                <div>
+                                    <label for="head-birth-date" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">تاريخ الميلاد *</label>
+                                    <input type="date" id="head-birth-date" required
+                                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
                                 </div>
                                 <div>
                                     <label for="phone" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">رقم الجوال *</label>
@@ -1229,7 +1234,7 @@
                                     ملف الأسرة المسجل
                                 </span>
                                 <h2 class="text-2xl font-black text-slate-900 dark:text-white">${escapeHtml(family.headName)}</h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">رقم الهوية: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(family.idNumber)}</strong> | الجوال: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(family.phone)}</strong></p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">رقم الهوية: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(family.idNumber)}</strong> | تاريخ الميلاد: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(family.headBirthDate || '-')}</strong> | الجوال: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(family.phone)}</strong></p>
                             </div>
                             <div>
                                 <span class="inline-block bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-xs font-bold px-4 py-2 rounded-2xl">
@@ -1755,6 +1760,7 @@
             const editId = document.getElementById('edit-id').value;
             const headName = document.getElementById('head-name').value.trim();
             const idNumber = document.getElementById('id-number').value.trim();
+            const headBirthDate = document.getElementById('head-birth-date').value;
             const phone = document.getElementById('phone').value.trim();
             const residencyStatus = document.getElementById('residency-status').value;
             const housingType = document.getElementById('housing-type').value;
@@ -1781,6 +1787,7 @@
                         ...families[index],
                         headName,
                         idNumber,
+                        headBirthDate,
                         phone,
                         residencyStatus,
                         housingType,
@@ -1803,6 +1810,7 @@
                     id: 'fam_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                     headName,
                     idNumber,
+                    headBirthDate,
                     phone,
                     residencyStatus,
                     housingType,
@@ -1837,6 +1845,7 @@
             document.getElementById('edit-id').value = fam.id;
             document.getElementById('head-name').value = fam.headName;
             document.getElementById('id-number').value = fam.idNumber;
+            document.getElementById('head-birth-date').value = fam.headBirthDate || '';
             document.getElementById('phone').value = fam.phone;
             document.getElementById('residency-status').value = fam.residencyStatus || 'نازح';
             document.getElementById('housing-type').value = fam.housingType || 'خيمة';
@@ -2069,6 +2078,10 @@
                                 <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.idNumber)}</strong>
                             </div>
                             <div>
+                                <span class="text-slate-400 block text-[11px]">تاريخ الميلاد</span>
+                                <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.headBirthDate || '-')}</strong>
+                            </div>
+                            <div>
                                 <span class="text-slate-400 block text-[11px]">رقم الجوال</span>
                                 <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.phone)}</strong>
                             </div>
@@ -2084,7 +2097,7 @@
                                 <span class="text-slate-400 block text-[11px]">الحالة الاجتماعية</span>
                                 <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.maritalStatus)}</strong>
                             </div>
-                            <div>
+                            <div class="col-span-2 sm:col-span-3">
                                 <span class="text-slate-400 block text-[11px]">الحالة الصحية</span>
                                 <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(fam.healthStatus)}</strong>
                             </div>
@@ -2386,6 +2399,7 @@
                     'م': i + 1,
                     'اسم رب الأسرة': f.headName,
                     'رقم الهوية': f.idNumber,
+                    'تاريخ الميلاد': f.headBirthDate || '-',
                     'رقم الجوال': f.phone,
                     'حالة الإقامة': f.residencyStatus || 'نازح',
                     'نوع الإقامة': f.housingType || 'خيمة',
