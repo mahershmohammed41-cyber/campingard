@@ -58,6 +58,19 @@
             .no-print { display: none !important; }
             body { background: white !important; color: black !important; }
         }
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.35s ease-out forwards;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 antialiased overflow-x-hidden">
@@ -166,116 +179,77 @@
     <!-- المحتوى الرئيسي -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
 
-        <!-- ==================== بوابة الدخول الرئيسية (السكان + الإدارة) ==================== -->
-        <section id="portal-landing-section" class="space-y-8 max-w-5xl mx-auto">
+        <!-- ==================== بوابة الدخول الرئيسية (الواجهة الترحيبية والأزرار الرئيسية) ==================== -->
+        <section id="portal-landing-section" class="space-y-8 max-w-5xl mx-auto animate-fade-up">
             <!-- ترحيب البوابة -->
-            <div class="text-center max-w-2xl mx-auto space-y-2.5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 text-center space-y-4 relative overflow-hidden">
+                <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-emerald-600 via-teal-500 to-emerald-700"></div>
                 <span class="inline-flex items-center gap-1.5 bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold px-4 py-1.5 rounded-full">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
                     البوابة الإلكترونية الرسمية لمخيم أصحاب الأرض
                 </span>
-                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">مرحباً بكم في بوابة المخيم</h2>
-                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">اختر بوابة الدخول أدناه؛ يمكن للمستفيدين الاستعلام عن بياناتهم والطرود برقم الهوية، بينما الدخول الإداري مخصص للإدارة فقط.</p>
-            </div>
+                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">مرحباً بكم في بوابة المخيم</h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                    اختر وجهتك للمتابعة؛ يمكنك الاستعلام الفوري عن بيانات أسرتك والطرود المستلمة برقم الهوية، أو الدخول إلى لوحة التحكم الإدارية.
+                </p>
 
-            <!-- بطاقتا الدخول -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                <!-- 1. بطاقة دخول السكان (المستفيدين) -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-emerald-200/80 dark:border-emerald-900/60 p-6 sm:p-8 flex flex-col justify-between transition">
-                    <div class="space-y-5">
-                        <div class="flex items-center gap-3.5">
-                            <div class="bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 p-3.5 rounded-2xl">
-                                <i data-lucide="user-check" class="w-7 h-7"></i>
+                <!-- الزران الرئيسيان للبوابة -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 text-right">
+                    <!-- 1. زر دخول السكان والمستفيدين -->
+                    <button type="button" onclick="openResidentLookupView()"
+                        class="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 hover:from-emerald-500 hover:via-emerald-600 hover:to-teal-700 text-white p-6 sm:p-8 shadow-lg shadow-emerald-700/20 hover:shadow-xl hover:shadow-emerald-600/30 transition-all duration-300 hover:-translate-y-1 active:scale-[0.99] cursor-pointer flex flex-col justify-between gap-6 border border-emerald-400/30">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="bg-white/15 backdrop-blur-sm border border-white/20 p-4 rounded-2xl shadow-inner group-hover:scale-105 transition-transform">
+                                <i data-lucide="users" class="w-8 h-8 text-white"></i>
                             </div>
-                            <div>
-                                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">دخول السكان والمستفيدين</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">استعراض بياناتك وأبنائك وسجل الطرود المستلمة</p>
-                            </div>
+                            <span class="inline-flex items-center gap-1 bg-white/15 text-emerald-50 text-xs font-bold px-3 py-1 rounded-full">
+                                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                استعلام برقم الهوية
+                            </span>
                         </div>
 
-                        <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl p-4 text-xs text-emerald-950 dark:text-emerald-200 leading-relaxed">
-                            أدخل <strong>رقم الهوية</strong> (لرب الأسرة أو الزوجة المسجلة أو الأرملة المسجلة أو أحد الأبناء) لعرض ملفك الشخصي والطرود التي استفدت منها بكل خصوصية.
+                        <div class="space-y-2">
+                            <h3 class="text-xl sm:text-2xl font-black tracking-tight">دخول السكان والمستفيدين</h3>
+                            <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                                اضغط هنا للدخول برقم الهوية واستعراض بيانات الأسرة والأبناء وسجل الطرود والمساعدات المستلمة.
+                            </p>
                         </div>
 
-                        <form id="resident-login-form" onsubmit="handleResidentLogin(event)" class="space-y-4">
-                            <div>
-                                <label for="resident-id-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">رقم الهوية (9 أرقام) *</label>
-                                <input type="text" id="resident-id-input" required maxlength="9" pattern="\d{9}" inputmode="numeric"
-                                    placeholder="مثال: 400000000"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-base font-bold tracking-wider">
+                        <div class="flex items-center justify-between pt-3 border-t border-white/15">
+                            <span class="text-sm font-extrabold text-white">الانتقال إلى بيانات السكان</span>
+                            <span class="w-9 h-9 rounded-full bg-white text-emerald-700 flex items-center justify-center shadow-sm group-hover:-translate-x-1 transition-transform">
+                                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- 2. زر بوابة دخول الإدارة -->
+                    <button type="button" onclick="openAdminLoginView()"
+                        class="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 hover:from-slate-700 hover:via-slate-800 hover:to-slate-900 text-white p-6 sm:p-8 shadow-lg shadow-slate-900/20 hover:shadow-xl hover:shadow-slate-900/30 transition-all duration-300 hover:-translate-y-1 active:scale-[0.99] cursor-pointer flex flex-col justify-between gap-6 border border-slate-700/80">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl shadow-inner group-hover:scale-105 transition-transform">
+                                <i data-lucide="shield" class="w-8 h-8 text-amber-400"></i>
                             </div>
-
-                            <p id="resident-login-error" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-xl px-3.5 py-2.5"></p>
-
-                            <button type="submit" id="resident-login-submit-btn" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                                <i data-lucide="search" class="w-5 h-5"></i>
-                                <span>دخول وعرض بياناتي والطرود</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span class="flex items-center gap-1.5 font-medium">
-                            <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
-                            خصوصية تامة: يعرض ملفك فقط
-                        </span>
-                        <span>بوابة المستفيد</span>
-                    </div>
-                </div>
-
-                <!-- 2. بطاقة دخول الإدارة -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200 dark:border-slate-800 p-6 sm:p-8 flex flex-col justify-between transition">
-                    <div class="space-y-5">
-                        <div class="flex items-center gap-3.5">
-                            <div class="bg-slate-800 dark:bg-slate-800 text-white p-3.5 rounded-2xl">
-                                <i data-lucide="shield" class="w-7 h-7"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">بوابة دخول الإدارة</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">لوحة التحكم الكاملة وإدارة السجلات والأرشفة</p>
-                            </div>
+                            <span class="inline-flex items-center gap-1 bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                                للطاقم الإداري فقط
+                            </span>
                         </div>
 
-                        <div class="bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                            هذه البوابة مخصصة للطاقم الإداري المخوّل في مخيم أصحاب الأرض فقط. يرجى إدخال بيانات الاعتماد للمتابعة.
+                        <div class="space-y-2">
+                            <h3 class="text-xl sm:text-2xl font-black tracking-tight">بوابة دخول الإدارة</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                اضغط هنا لتسجيل الدخول الإداري وإدارة سجلات السكان والأرامل والأبناء وتوزيع الطرود والأرشفة.
+                            </p>
                         </div>
 
-                        <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
-                            <div>
-                                <label for="admin-username-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">اسم المستخدم *</label>
-                                <input type="text" id="admin-username-input" required autocomplete="username" autocapitalize="none" spellcheck="false"
-                                    placeholder="أدخل اسم المستخدم الإداري"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none transition text-sm">
-                            </div>
-
-                            <div>
-                                <label for="admin-password-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">كلمة المرور *</label>
-                                <div class="relative">
-                                    <input type="password" id="admin-password-input" required autocomplete="current-password" autocapitalize="none" spellcheck="false"
-                                        placeholder="أدخل كلمة المرور"
-                                        class="w-full px-4 py-3 pl-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none transition text-sm">
-                                    <button type="button" onclick="toggleAdminPasswordVisibility()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute left-3 top-3 cursor-pointer" title="إظهار/إخفاء كلمة المرور">
-                                        <i id="admin-password-eye" data-lucide="eye" class="w-5 h-5"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-xl px-3.5 py-2.5"></p>
-
-                            <button type="submit" id="admin-login-submit-btn" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition cursor-pointer">
-                                <i data-lucide="key-round" class="w-5 h-5"></i>
-                                <span>تسجيل دخول الإدارة</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span class="flex items-center gap-1.5 font-medium">
-                            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-slate-600 dark:text-slate-400"></i>
-                            محمي بصلاحيات الإدارة
-                        </span>
-                        <span>مخيم أصحاب الأرض</span>
-                    </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                            <span class="text-sm font-extrabold text-amber-300">الدخول إلى لوحة تحكم الإدارة</span>
+                            <span class="w-9 h-9 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-sm group-hover:-translate-x-1 transition-transform">
+                                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                            </span>
+                        </div>
+                    </button>
                 </div>
             </div>
 
@@ -335,8 +309,128 @@
             </div>
         </section>
 
+        <!-- ==================== شاشة استعلام السكان والمستفيدين ==================== -->
+        <section id="resident-lookup-section" class="hidden max-w-xl mx-auto animate-fade-up">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-lg border border-emerald-200/80 dark:border-emerald-900/60 p-6 sm:p-8 space-y-6">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 p-3.5 rounded-2xl">
+                            <i data-lucide="user-check" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">دخول السكان والمستفيدين</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">استعراض بياناتك وأبنائك وسجل الطرود المستلمة</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="showPortalLanding()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer shrink-0">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <span>رجوع</span>
+                    </button>
+                </div>
+
+                <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl p-4 text-xs text-emerald-950 dark:text-emerald-200 leading-relaxed">
+                    أدخل <strong>رقم الهوية</strong> (لرب الأسرة أو الزوجة المسجلة أو الأرملة المسجلة أو أحد الأبناء) لعرض ملفك الشخصي والطرود التي استفدت منها بكل خصوصية.
+                </div>
+
+                <form id="resident-login-form" onsubmit="handleResidentLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="resident-id-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">رقم الهوية (9 أرقام) *</label>
+                        <input type="text" id="resident-id-input" required maxlength="9" pattern="\d{9}" inputmode="numeric"
+                            placeholder="مثال: 400000000"
+                            class="w-full px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-base font-bold tracking-wider">
+                    </div>
+
+                    <p id="resident-login-error" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-xl px-3.5 py-2.5"></p>
+
+                    <button type="submit" id="resident-login-submit-btn" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                        <span>دخول وعرض بياناتي والطرود</span>
+                    </button>
+                </form>
+
+                <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                        خصوصية تامة: يعرض ملفك فقط
+                    </span>
+                    <span>بوابة المستفيد</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== شاشة تسجيل دخول الإدارة ==================== -->
+        <section id="admin-login-section" class="hidden max-w-xl mx-auto animate-fade-up">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-slate-800 dark:bg-slate-800 text-amber-400 p-3.5 rounded-2xl">
+                            <i data-lucide="shield" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">بوابة دخول الإدارة</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">لوحة التحكم الكاملة وإدارة السجلات والأرشفة</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="showPortalLanding()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer shrink-0">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <span>رجوع</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    هذه البوابة مخصصة للطاقم الإداري المخوّل في مخيم أصحاب الأرض فقط. يرجى إدخال بيانات الاعتماد للمتابعة.
+                </div>
+
+                <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="admin-username-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">اسم المستخدم *</label>
+                        <input type="text" id="admin-username-input" required autocomplete="username" autocapitalize="none" spellcheck="false"
+                            placeholder="أدخل اسم المستخدم الإداري"
+                            class="w-full px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none transition text-sm">
+                    </div>
+
+                    <div>
+                        <label for="admin-password-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">كلمة المرور *</label>
+                        <div class="relative">
+                            <input type="password" id="admin-password-input" required autocomplete="current-password" autocapitalize="none" spellcheck="false"
+                                placeholder="أدخل كلمة المرور"
+                                class="w-full px-4 py-3.5 pl-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none transition text-sm">
+                            <button type="button" onclick="toggleAdminPasswordVisibility()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute left-3 top-3.5 cursor-pointer" title="إظهار/إخفاء كلمة المرور">
+                                <i id="admin-password-eye" data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-xl px-3.5 py-2.5"></p>
+
+                    <button type="submit" id="admin-login-submit-btn" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition cursor-pointer">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                        <span>تسجيل دخول الإدارة</span>
+                    </button>
+                </form>
+
+                <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-slate-600 dark:text-slate-400"></i>
+                        محمي بصلاحيات الإدارة
+                    </span>
+                    <span>مخيم أصحاب الأرض</span>
+                </div>
+            </div>
+        </section>
+
         <!-- ==================== صفحة المستفيد (تعرض بياناته والطرود الخاصة به فقط) ==================== -->
-        <section id="resident-portal-section" class="hidden max-w-4xl mx-auto space-y-6">
+        <section id="resident-portal-section" class="hidden max-w-4xl mx-auto space-y-6 animate-fade-up">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                    تم عرض بيانات المستفيد المسجلة في المخيم
+                </span>
+                <button type="button" onclick="openResidentLookupView()" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span>استعلام برقم هوية آخر</span>
+                </button>
+            </div>
             <div id="resident-profile-container" class="space-y-6"></div>
         </section>
 
@@ -1020,9 +1114,9 @@
         // مفاتيح التخزين المحلي وإعدادات الربط السحابي
         const STORAGE_KEY = 'ashab_alard_camp_db_v1';
         const WIDOWS_STORAGE_KEY = 'ashab_alard_widows_db_v1';
-        const SCRIPT_URL_KEY = 'ashab_alard_google_script_url_v8';
+        const SCRIPT_URL_KEY = 'ashab_alard_google_script_url_v9';
         const THEME_STORAGE_KEY = 'ashab_alard_theme_mode';
-        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyaoGPb9_Z-7b0ZVK-RCrfhC-8Rwr-xsBKWALME9ov5Yhlr5co3SmPWMUQTNuO6O9-i/exec';
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzk-wosbrQHzVt9f7pDTLjQn3yvpbrg2HfSIihIOK9Jvqa1eYflgH5ZAt5OG2Bgqvda/exec';
 
         // بيانات الدخول الإداري الاحتياطية في حال العمل دون إنترنت
         const FALLBACK_ADMIN_CREDENTIALS = {
@@ -1178,6 +1272,8 @@
             isAdminAuthenticated = false;
             currentAdminSession = { username: '', password: '' };
             document.getElementById('portal-landing-section').classList.remove('hidden');
+            document.getElementById('resident-lookup-section').classList.add('hidden');
+            document.getElementById('admin-login-section').classList.add('hidden');
             document.getElementById('resident-portal-section').classList.add('hidden');
             document.getElementById('admin-dashboard-section').classList.add('hidden');
 
@@ -1189,6 +1285,45 @@
             document.getElementById('resident-login-error').classList.add('hidden');
             document.getElementById('admin-login-error').classList.add('hidden');
             safeCreateIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // فتح شاشة استعلام السكان والمستفيدين
+        function openResidentLookupView() {
+            document.getElementById('portal-landing-section').classList.add('hidden');
+            document.getElementById('admin-login-section').classList.add('hidden');
+            document.getElementById('resident-portal-section').classList.add('hidden');
+            document.getElementById('admin-dashboard-section').classList.add('hidden');
+            document.getElementById('resident-lookup-section').classList.remove('hidden');
+
+            document.getElementById('admin-header-actions').classList.add('hidden');
+            document.getElementById('admin-header-actions').classList.remove('flex');
+            document.getElementById('resident-header-actions').classList.remove('hidden');
+            document.getElementById('resident-header-actions').classList.add('flex');
+
+            document.getElementById('resident-login-error').classList.add('hidden');
+            safeCreateIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => document.getElementById('resident-id-input')?.focus(), 100);
+        }
+
+        // فتح شاشة تسجيل دخول الإدارة
+        function openAdminLoginView() {
+            document.getElementById('portal-landing-section').classList.add('hidden');
+            document.getElementById('resident-lookup-section').classList.add('hidden');
+            document.getElementById('resident-portal-section').classList.add('hidden');
+            document.getElementById('admin-dashboard-section').classList.add('hidden');
+            document.getElementById('admin-login-section').classList.remove('hidden');
+
+            document.getElementById('admin-header-actions').classList.add('hidden');
+            document.getElementById('admin-header-actions').classList.remove('flex');
+            document.getElementById('resident-header-actions').classList.remove('hidden');
+            document.getElementById('resident-header-actions').classList.add('flex');
+
+            document.getElementById('admin-login-error').classList.add('hidden');
+            safeCreateIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => document.getElementById('admin-username-input')?.focus(), 100);
         }
 
         // تسجيل دخول الإدارة (يتحقق عبر السكربت السحابي مع دعم الوضع المحلي عند انقطاع الإنترنت)
@@ -1261,6 +1396,8 @@
             currentAdminSession = { username, password };
 
             document.getElementById('portal-landing-section').classList.add('hidden');
+            document.getElementById('resident-lookup-section').classList.add('hidden');
+            document.getElementById('admin-login-section').classList.add('hidden');
             document.getElementById('resident-portal-section').classList.add('hidden');
             document.getElementById('admin-dashboard-section').classList.remove('hidden');
 
@@ -1347,6 +1484,8 @@
             }
 
             document.getElementById('portal-landing-section').classList.add('hidden');
+            document.getElementById('resident-lookup-section').classList.add('hidden');
+            document.getElementById('admin-login-section').classList.add('hidden');
             document.getElementById('admin-dashboard-section').classList.add('hidden');
             document.getElementById('resident-portal-section').classList.remove('hidden');
 
