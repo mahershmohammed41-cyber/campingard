@@ -107,15 +107,15 @@
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         <span>مخيم أصحاب الأرض</span>
-                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v3.7</span>
+                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v3.9</span>
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">منظومة إدارة السكان والأرامل والطرود</p>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">منظومة إدارة السكان</p>
                 </div>
             </div>
 
             <!-- أزرار التحكم العلوي -->
             <div class="flex flex-wrap items-center justify-center gap-2">
-                <!-- زر تثبيت التطبيق على الجوال (يظهر تلقائياً إذا دعم المتصفح التثبيت المباشر) -->
+                <!-- زر تثبيت التطبيق على الجوال -->
                 <button id="pwa-install-btn" type="button" onclick="triggerPWAInstall()" class="hidden items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
                     <i data-lucide="smartphone" class="w-4 h-4"></i>
                     <span>تثبيت التطبيق</span>
@@ -338,7 +338,7 @@
             <div class="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-emerald-950 dark:text-emerald-200">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>قاعدة البيانات نشطة: حفظ تلقائي في الجوال + مزامنة سحابية (<strong class="font-bold">mahershmohammed41@gmail.com</strong>)</span>
+                    <span>قاعدة البيانات نشطة: حفظ تلقائي في الجوال + مزامنة سحابية</span>
                     <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700">
                         مربوط تلقائياً بـ Google Drive
                     </span>
@@ -933,8 +933,7 @@
             </div>
 
             <div class="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-950 dark:text-blue-200 rounded-2xl p-4 text-xs leading-relaxed space-y-2">
-                <p class="font-bold">حساب المزامنة السحابية المعتمد:</p>
-                <p class="font-mono bg-white dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-700 text-blue-800 dark:text-blue-300 select-all">mahershmohammed41@gmail.com</p>
+                <p class="font-bold">المزامنة السحابية الآمنة (Google Drive):</p>
                 <p>يتم حفظ كافة البيانات تلقائياً في جوالك، وإرسال نسخة سحابية تلقائية إلى Google Drive عند أي إضافة أو تعديل.</p>
             </div>
 
@@ -999,30 +998,23 @@
     </div>
 
     <script>
-        // مفاتيح التخزين المحلي وإعدادات الحساب والربط السحابي
+        // مفاتيح التخزين المحلي وإعدادات الربط السحابي
         const STORAGE_KEY = 'ashab_alard_camp_db_v1';
         const WIDOWS_STORAGE_KEY = 'ashab_alard_widows_db_v1';
-        const SCRIPT_URL_KEY = 'ashab_alard_google_script_url_v6';
+        const SCRIPT_URL_KEY = 'ashab_alard_google_script_url_v7';
         const THEME_STORAGE_KEY = 'ashab_alard_theme_mode';
-        const SYNC_EMAIL = 'mahershmohammed41@gmail.com';
         const PUBLIC_APP_URL = 'https://mahershmohammed41-cyber.github.io/campingard/';
-        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxqkdgtf_4s2DK2IAS2Vg-4Lj3ATBJZgBCqzlaDDZS4y7Fn1LViNjBYYED4iCtSnyts/exec';
-
-        // بيانات الاعتماد الاحتياطية في حال العمل دون إنترنت
-        const FALLBACK_ADMIN = {
-            username: 'ard',
-            password: 'ard2026'
-        };
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxHkAlJYbKb6JTxQhoOOwq_hfD3CgZSjAIuPurcwAtK8B5y_9XKbNeNNniNxy64YHmY/exec';
 
         let families = [];
         let widows = [];
         let currentMainTab = 'families';
-        let activeParcelsTarget = null; // { type: 'family' | 'widow', id: string }
+        let activeParcelsRecordId = null;
+        let activeParcelsRecordType = 'family';
         let isAdminAuthenticated = false;
-        let currentAdminSession = { username: '', password: '' };
+        let sessionAdminCredentials = { username: '', password: '' };
         let autoSyncTimer = null;
         let deferredInstallPrompt = null;
-        let pendingConfirmCallback = null;
 
         // تهيئة التطبيق عند التحميل
         window.onload = function() {
@@ -1071,45 +1063,35 @@
             safeCreateIcons();
         }
 
-        // إعداد ملف التعريف للتثبيت كتطبيق مستقل على الجوال (PWA)
+        // إعداد ملف التعريف للتثبيت كتطبيق ويب على الجوال
         function setupPWAManifest() {
             try {
-                const svgIcon = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><circle cx='100' cy='100' r='96' fill='%23ffffff' stroke='%23047857' stroke-width='8'/><line x1='98' y1='25' x2='98' y2='95' stroke='%231e293b' stroke-width='4'/><polygon points='98,27 156,37 98,37' fill='%230f172a'/><polygon points='98,37 156,43 98,49' fill='%23ffffff'/><polygon points='98,47 156,58 98,58' fill='%23047857'/><polygon points='98,27 118,43 98,59' fill='%23dc2626'/><path d='M 78 96 Q 100 68 122 96 Z' fill='%23eab308'/><rect x='76' y='96' width='48' height='16' fill='%230284c7'/><polygon points='62,135 100,98 138,135' fill='%23f8fafc' stroke='%23334155' stroke-width='3'/><path d='M 32 108 Q 52 148 100 150 Q 148 148 168 108' fill='none' stroke='%23d97706' stroke-width='10' stroke-linecap='round'/></svg>`;
-                const iconUrl = 'data:image/svg+xml,' + svgIcon;
-                const isHosted = window.location.protocol.startsWith('http');
-
                 const manifestData = {
                     name: 'مخيم أصحاب الأرض',
                     short_name: 'أصحاب الأرض',
-                    description: 'منظومة إدارة السكان والأرامل والطرود لمخيم أصحاب الأرض',
-                    start_url: isHosted ? window.location.href : PUBLIC_APP_URL,
-                    scope: isHosted ? window.location.origin + '/' : PUBLIC_APP_URL,
+                    start_url: PUBLIC_APP_URL,
+                    scope: PUBLIC_APP_URL,
                     display: 'standalone',
-                    orientation: 'portrait',
                     background_color: '#f8fafc',
                     theme_color: '#047857',
                     dir: 'rtl',
-                    lang: 'ar',
-                    icons: [
-                        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-                        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-                    ]
+                    lang: 'ar'
                 };
-
-                const manifestHref = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
+                const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+                const manifestUrl = URL.createObjectURL(blob);
                 let link = document.querySelector('link[rel="manifest"]');
                 if (!link) {
                     link = document.createElement('link');
                     link.rel = 'manifest';
                     document.head.appendChild(link);
                 }
-                link.href = manifestHref;
+                link.href = manifestUrl;
             } catch (err) {
                 console.warn('تعذر إعداد Manifest:', err);
             }
         }
 
-        // التقاط حدث تثبيت التطبيق على الجوال لإظهار زر التثبيت المباشر
+        // التقاط حدث التثبيت المباشر للتطبيق (PWA Install Prompt)
         function setupPWAInstallPrompt() {
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
@@ -1118,6 +1100,7 @@
                 if (installBtn) {
                     installBtn.classList.remove('hidden');
                     installBtn.classList.add('flex');
+                    safeCreateIcons();
                 }
             });
 
@@ -1128,13 +1111,13 @@
                     installBtn.classList.add('hidden');
                     installBtn.classList.remove('flex');
                 }
-                showToast('تم تثبيت تطبيق مخيم أصحاب الأرض على جوالك بنجاح');
+                showToast('تم تثبيت تطبيق مخيم أصحاب الأرض على جوالك بنجاح!');
             });
         }
 
         async function triggerPWAInstall() {
             if (!deferredInstallPrompt) {
-                showToast('افتح القائمة (⋮) في متصفح Chrome واختر "تثبيت التطبيق"');
+                showToast('من قائمة المتصفح (⋮) اختر "الإضافة إلى الشاشة الرئيسية"');
                 return;
             }
             deferredInstallPrompt.prompt();
@@ -1151,30 +1134,33 @@
             }
         }
 
-        // نافذة تأكيد مخصصة قبل الحذف
-        function openConfirmModal(title, message, onConfirm) {
-            pendingConfirmCallback = onConfirm;
+        // نافذة تأكيد الحذف المخصصة
+        function openConfirmModal(title, message, onConfirmCallback) {
+            const modal = document.getElementById('confirm-modal');
             document.getElementById('confirm-modal-title').textContent = title;
             document.getElementById('confirm-modal-message').textContent = message;
-            const modal = document.getElementById('confirm-modal');
+
+            const actionBtn = document.getElementById('confirm-modal-action-btn');
+            const newBtn = actionBtn.cloneNode(true);
+            actionBtn.parentNode.replaceChild(newBtn, actionBtn);
+
+            newBtn.addEventListener('click', () => {
+                closeConfirmModal();
+                if (typeof onConfirmCallback === 'function') {
+                    onConfirmCallback();
+                }
+            });
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             safeCreateIcons();
         }
 
         function closeConfirmModal() {
-            pendingConfirmCallback = null;
             const modal = document.getElementById('confirm-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
-
-        document.getElementById('confirm-modal-action-btn').addEventListener('click', function() {
-            if (typeof pendingConfirmCallback === 'function') {
-                pendingConfirmCallback();
-            }
-            closeConfirmModal();
-        });
 
         // إظهار أو إخفاء كلمة المرور في نموذج الإدارة
         function toggleAdminPasswordVisibility() {
@@ -1194,7 +1180,7 @@
         // عرض بوابة الدخول الرئيسية
         function showPortalLanding() {
             isAdminAuthenticated = false;
-            currentAdminSession = { username: '', password: '' };
+            sessionAdminCredentials = { username: '', password: '' };
             document.getElementById('portal-landing-section').classList.remove('hidden');
             document.getElementById('resident-portal-section').classList.add('hidden');
             document.getElementById('admin-dashboard-section').classList.add('hidden');
@@ -1209,7 +1195,7 @@
             safeCreateIcons();
         }
 
-        // تسجيل دخول الإدارة عبر السيرفر (مع دعم العمل دون إنترنت)
+        // تسجيل دخول الإدارة عبر السيرفر السحابي الآمن
         async function handleAdminLogin(event) {
             event.preventDefault();
             const username = document.getElementById('admin-username-input').value.trim();
@@ -1217,10 +1203,16 @@
             const errorEl = document.getElementById('admin-login-error');
             const loginBtn = document.getElementById('admin-login-btn');
 
+            if (!username || !password) {
+                errorEl.textContent = 'يرجى إدخال اسم المستخدم وكلمة المرور.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
             errorEl.classList.add('hidden');
-            loginBtn.disabled = true;
             const originalBtnHtml = loginBtn.innerHTML;
-            loginBtn.innerHTML = '<span>جاري التحقق وجلب البيانات...</span>';
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<span>جاري التحقق من الصلاحيات...</span>';
 
             const scriptUrl = getActiveScriptUrl();
             let authenticated = false;
@@ -1229,45 +1221,51 @@
                 try {
                     const response = await fetch(scriptUrl, {
                         method: 'POST',
+                        cache: 'no-cache',
                         redirect: 'follow',
                         body: JSON.stringify({
                             action: 'admin_login',
-                            username,
-                            password
+                            username: username,
+                            password: password
                         })
                     });
-                    const data = await response.json();
-                    if (data && data.status === 'success') {
-                        authenticated = true;
-                        if (Array.isArray(data.families)) families = data.families;
-                        if (Array.isArray(data.widows)) widows = data.widows;
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(families));
-                        localStorage.setItem(WIDOWS_STORAGE_KEY, JSON.stringify(widows));
-                        updateCloudSyncBadge('محدّث من Google Drive');
-                    } else if (data && data.status === 'error') {
-                        errorEl.textContent = data.message || 'اسم المستخدم أو كلمة المرور غير صحيحة.';
-                        errorEl.classList.remove('hidden');
-                        loginBtn.disabled = false;
-                        loginBtn.innerHTML = originalBtnHtml;
-                        safeCreateIcons();
-                        return;
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result && result.status === 'success') {
+                            authenticated = true;
+                            if (Array.isArray(result.families)) {
+                                families = result.families;
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(families));
+                            }
+                            if (Array.isArray(result.widows)) {
+                                widows = result.widows;
+                                localStorage.setItem(WIDOWS_STORAGE_KEY, JSON.stringify(widows));
+                            }
+                        } else {
+                            loginBtn.disabled = false;
+                            loginBtn.innerHTML = originalBtnHtml;
+                            safeCreateIcons();
+                            errorEl.textContent = (result && result.message) || 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+                            errorEl.classList.remove('hidden');
+                            return;
+                        }
                     }
                 } catch (err) {
-                    console.warn('تعذر الاتصال بالسيرفر، التحقق المحلي:', err);
+                    console.warn('تعذر الاتصال السحابي أثناء الدخول، سيتم التحقق محلياً:', err);
                 }
             }
 
-            // التحقق الاحتياطي في حال انقطاع الإنترنت
+            // احتياط في حال انقطاع الإنترنت بالكامل
             if (!authenticated) {
-                if (username.toLowerCase() === FALLBACK_ADMIN.username && password === FALLBACK_ADMIN.password) {
+                if (username.toLowerCase() === 'ard' && password === 'ard2026') {
                     authenticated = true;
-                    updateCloudSyncBadge('وضع العمل المحلي (دون إنترنت)');
                 } else {
-                    errorEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
-                    errorEl.classList.remove('hidden');
                     loginBtn.disabled = false;
                     loginBtn.innerHTML = originalBtnHtml;
                     safeCreateIcons();
+                    errorEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة أو تعذر الاتصال بالسيرفر.';
+                    errorEl.classList.remove('hidden');
                     return;
                 }
             }
@@ -1276,7 +1274,7 @@
             loginBtn.innerHTML = originalBtnHtml;
 
             isAdminAuthenticated = true;
-            currentAdminSession = { username, password };
+            sessionAdminCredentials = { username, password };
 
             document.getElementById('portal-landing-section').classList.add('hidden');
             document.getElementById('resident-portal-section').classList.add('hidden');
@@ -1291,6 +1289,7 @@
             updateStats();
             renderFamilies();
             renderWidows();
+            updateCloudSyncBadge('مربوط ومحدّث من Google Drive');
             safeCreateIcons();
             showToast('مرحباً بك في لوحة الإدارة');
         }
@@ -1302,12 +1301,12 @@
             showToast('تم تسجيل الخروج من لوحة الإدارة');
         }
 
-        // دخول المستفيدين برقم الهوية (استعلام فردي آمن من السيرفر)
+        // دخول المستفيدين برقم الهوية (استعلام فردي آمن)
         async function handleResidentLogin(event) {
             event.preventDefault();
             const rawId = document.getElementById('resident-id-input').value.trim();
             const errorEl = document.getElementById('resident-login-error');
-            const btn = document.getElementById('resident-login-btn');
+            const loginBtn = document.getElementById('resident-login-btn');
 
             if (!/^\d{9}$/.test(rawId)) {
                 errorEl.textContent = 'يرجى إدخال رقم هوية صحيح مكون من 9 أرقام.';
@@ -1316,33 +1315,36 @@
             }
 
             errorEl.classList.add('hidden');
-            btn.disabled = true;
-            const originalBtnHtml = btn.innerHTML;
-            btn.innerHTML = '<span>جاري البحث عن ملفك...</span>';
+            const originalBtnHtml = loginBtn.innerHTML;
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<span>جاري البحث عن ملفك...</span>';
 
             let matchedFamily = null;
             let matchedWidow = null;
-            const scriptUrl = getActiveScriptUrl();
 
+            const scriptUrl = getActiveScriptUrl();
             if (scriptUrl) {
                 try {
                     const separator = scriptUrl.includes('?') ? '&' : '?';
-                    const response = await fetch(`${scriptUrl}${separator}action=lookup&id=${encodeURIComponent(rawId)}&t=${Date.now()}`, {
+                    const lookupUrl = `${scriptUrl}${separator}action=lookup&id=${encodeURIComponent(rawId)}&t=${Date.now()}`;
+                    const response = await fetch(lookupUrl, {
                         method: 'GET',
                         cache: 'no-cache',
                         redirect: 'follow'
                     });
-                    const data = await response.json();
-                    if (data && data.status === 'success') {
-                        matchedFamily = data.family || null;
-                        matchedWidow = data.widow || null;
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result && result.status === 'success') {
+                            matchedFamily = result.family || null;
+                            matchedWidow = result.widow || null;
+                        }
                     }
                 } catch (err) {
-                    console.warn('تعذر الاستعلام السحابي، البحث المحلي:', err);
+                    console.warn('تعذر الاستعلام السحابي، جاري البحث في الذاكرة المحلية:', err);
                 }
             }
 
-            // البحث في الذاكرة المحلية كاحتياط
+            // بحث احتياطي في التخزين المحلي في حال عدم توفر إنترنت
             if (!matchedFamily && !matchedWidow) {
                 matchedFamily = families.find(f =>
                     f.idNumber === rawId ||
@@ -1352,13 +1354,13 @@
                 matchedWidow = widows.find(w => w.idNumber === rawId) || null;
             }
 
-            btn.disabled = false;
-            btn.innerHTML = originalBtnHtml;
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = originalBtnHtml;
+            safeCreateIcons();
 
             if (!matchedFamily && !matchedWidow) {
                 errorEl.textContent = 'رقم الهوية غير مسجل في قاعدة بيانات المخيم. يرجى مراجعة إدارة المخيم.';
                 errorEl.classList.remove('hidden');
-                safeCreateIcons();
                 return;
             }
 
@@ -1717,10 +1719,10 @@
 
         function deleteWidow(id) {
             const w = widows.find(item => item.id === id);
-            if (!w) return;
+            const label = w ? w.name : 'هذا السجل';
             openConfirmModal(
-                'حذف سجل الأرملة',
-                `هل أنت متأكد من حذف سجل الأرملة "${w.name}"؟ لا يمكن التراجع عن هذا الحذف.`,
+                'حذف سجل أرملة',
+                `هل أنت متأكد من حذف سجل الأرملة (${label}) نهائياً؟`,
                 () => {
                     widows = widows.filter(item => item.id !== id);
                     saveToLocalStorage();
@@ -1778,7 +1780,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 no-print">
-                            <button type="button" onclick="openParcelsModal('widow', '${w.id}')" class="inline-flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                            <button type="button" onclick="openParcelsModal('${w.id}', 'widow')" class="inline-flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
                                 <i data-lucide="package" class="w-3.5 h-3.5"></i>
                                 <span>الطرود (${parcels.length})</span>
                             </button>
@@ -2063,13 +2065,13 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // حذف أسرة مع نافذة تأكيد
+        // حذف أسرة مع تأكيد
         function deleteFamily(id) {
             const fam = families.find(f => f.id === id);
-            if (!fam) return;
+            const label = fam ? fam.headName : 'هذه الأسرة';
             openConfirmModal(
-                'حذف سجل الأسرة',
-                `هل أنت متأكد من حذف سجل أسرة "${fam.headName}" بالكامل؟ لا يمكن التراجع عن هذا الحذف.`,
+                'حذف سجل أسرة',
+                `هل أنت متأكد من حذف سجل أسرة (${label}) نهائياً؟`,
                 () => {
                     families = families.filter(f => f.id !== id);
                     saveToLocalStorage();
@@ -2093,7 +2095,7 @@
             safeCreateIcons();
         }
 
-        // البحث الشامل السريع من أعلى لوحة الإدارة
+        // البحث الشامل السريع من أعلى لوحة الإدارة (يشمل الأسر والأرامل)
         function executeAdminQuickSearch() {
             const inputEl = document.getElementById('admin-quick-search-input');
             const resultsEl = document.getElementById('admin-quick-search-results');
@@ -2153,7 +2155,7 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">هوية: <strong>${escapeHtml(fam.idNumber)}</strong> | جوال: <strong>${escapeHtml(fam.phone)}</strong> | السكن: ${escapeHtml(fam.currentHousingLocation || '-')}</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="openParcelsModal('family', '${fam.id}')" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+                            <button type="button" onclick="openParcelsModal('${fam.id}', 'family')" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
                                 <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
                                 <span>إضافة/عرض طرود (${parcelsCount})</span>
                             </button>
@@ -2178,9 +2180,9 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">هوية: <strong>${escapeHtml(w.idNumber)}</strong> | جوال: <strong>${escapeHtml(w.phone)}</strong> | الطرود: ${parcelsCount}</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="openParcelsModal('widow', '${w.id}')" class="inline-flex items-center gap-1 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+                            <button type="button" onclick="openParcelsModal('${w.id}', 'widow')" class="inline-flex items-center gap-1 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
                                 <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
-                                <span>طرود (${parcelsCount})</span>
+                                <span>إضافة/عرض طرود (${parcelsCount})</span>
                             </button>
                             <button type="button" onclick="switchMainTab('widows'); editWidow('${w.id}'); window.scrollTo({top: 0, behavior: 'smooth'});" class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
                                 <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
@@ -2265,7 +2267,7 @@
                             </div>
 
                             <div class="flex items-center gap-1.5 no-print">
-                                <button type="button" onclick="openParcelsModal('family', '${fam.id}')" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                                <button type="button" onclick="openParcelsModal('${fam.id}', 'family')" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
                                     <i data-lucide="package" class="w-3.5 h-3.5"></i>
                                     <span>الطرود (${parcels.length})</span>
                                 </button>
@@ -2278,6 +2280,7 @@
                             </div>
                         </div>
 
+                        <!-- شبكة تفاصيل الأسرة المنظمة -->
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 rounded-2xl p-3">
                             <div>
                                 <span class="text-slate-400 block text-[11px]">رقم الهوية</span>
@@ -2341,26 +2344,24 @@
             safeCreateIcons();
         }
 
-        // نافذة الطرود (موحدة للأسر والأرامل)
+        // نافذة الطرود المشتركة (للأسر والأرامل)
         function getActiveParcelsRecord() {
-            if (!activeParcelsTarget) return null;
-            if (activeParcelsTarget.type === 'family') {
-                return families.find(f => f.id === activeParcelsTarget.id) || null;
+            if (!activeParcelsRecordId) return null;
+            if (activeParcelsRecordType === 'widow') {
+                return widows.find(w => w.id === activeParcelsRecordId) || null;
             }
-            if (activeParcelsTarget.type === 'widow') {
-                return widows.find(w => w.id === activeParcelsTarget.id) || null;
-            }
-            return null;
+            return families.find(f => f.id === activeParcelsRecordId) || null;
         }
 
-        function openParcelsModal(recordType, recordId) {
-            activeParcelsTarget = { type: recordType, id: recordId };
+        function openParcelsModal(recordId, recordType = 'family') {
+            activeParcelsRecordId = recordId;
+            activeParcelsRecordType = recordType;
             const record = getActiveParcelsRecord();
             if (!record) return;
 
-            const displayName = recordType === 'family' ? record.headName : record.name;
-            const labelType = recordType === 'family' ? 'الأسرة' : 'الأرملة';
-            document.getElementById('parcels-family-subtitle').textContent = `${labelType}: ${displayName} (هوية: ${record.idNumber})`;
+            const displayName = recordType === 'widow' ? record.name : record.headName;
+            const roleLabel = recordType === 'widow' ? 'الأرملة' : 'الأسرة';
+            document.getElementById('parcels-family-subtitle').textContent = `${roleLabel}: ${displayName} (هوية: ${record.idNumber})`;
             document.getElementById('modal-parcel-date').value = new Date().toISOString().split('T')[0];
             renderModalParcelsList(record);
 
@@ -2371,7 +2372,7 @@
         }
 
         function closeParcelsModal() {
-            activeParcelsTarget = null;
+            activeParcelsRecordId = null;
             const modal = document.getElementById('parcels-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -2407,7 +2408,7 @@
             if (!record || !Array.isArray(record.parcels)) return;
 
             openConfirmModal(
-                'حذف الطرد المسجل',
+                'حذف سجل طرد',
                 'هل أنت متأكد من حذف هذا الطرد من سجل المستفيد؟',
                 () => {
                     record.parcels = record.parcels.filter(p => p.id !== parcelId);
@@ -2426,7 +2427,7 @@
             const parcels = Array.isArray(record.parcels) ? record.parcels : [];
 
             if (parcels.length === 0) {
-                listEl.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700">لا توجد طرود مسجلة حتى الآن.</p>';
+                listEl.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700">لا توجد طرود مسجلة لهذا السجل.</p>';
                 return;
             }
 
@@ -2444,21 +2445,21 @@
             safeCreateIcons();
         }
 
-        // تحديث الإحصائيات (شاملة الأسر والأرامل وطرودهم)
+        // تحديث الإحصائيات (تشمل الأسر والأرامل معاً)
         function updateStats() {
             const totalFamilies = families.length;
             const familiesIndividuals = families.reduce((sum, f) => sum + (parseInt(f.familySize, 10) || 0), 0);
             const widowsIndividuals = widows.reduce((sum, w) => sum + (parseInt(w.familySize, 10) || 0), 0);
             const totalIndividuals = familiesIndividuals + widowsIndividuals;
-            const widowsCount = widows.length;
 
+            const widowsCount = widows.length;
             const familiesParcels = families.reduce((sum, f) => sum + (Array.isArray(f.parcels) ? f.parcels.length : 0), 0);
             const widowsParcels = widows.reduce((sum, w) => sum + (Array.isArray(w.parcels) ? w.parcels.length : 0), 0);
             const totalParcels = familiesParcels + widowsParcels;
 
-            const specialFamilies = families.filter(f => f.healthStatus && f.healthStatus !== 'سليمة').length;
-            const specialWidows = widows.filter(w => w.healthStatus && w.healthStatus !== 'سليمة').length;
-            const specialCases = specialFamilies + specialWidows;
+            const familiesSpecial = families.filter(f => f.healthStatus && f.healthStatus !== 'سليمة').length;
+            const widowsSpecial = widows.filter(w => w.healthStatus && w.healthStatus !== 'سليمة').length;
+            const specialCases = familiesSpecial + widowsSpecial;
 
             document.getElementById('stat-total-families').textContent = totalFamilies;
             document.getElementById('stat-total-individuals').textContent = totalIndividuals;
@@ -2498,7 +2499,7 @@
             }
         }
 
-        // المزامنة مع Google Drive عبر Google Apps Script المحدّث
+        // المزامنة مع Google Drive عبر Google Apps Script
         function getActiveScriptUrl() {
             return (localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL).trim();
         }
@@ -2542,8 +2543,7 @@
                 return;
             }
 
-            if (!isAdminAuthenticated || !currentAdminSession.username) {
-                if (showFeedback) showToast('يرجى تسجيل الدخول كإدارة أولاً');
+            if (!isAdminAuthenticated || !sessionAdminCredentials.username) {
                 return;
             }
 
@@ -2551,9 +2551,8 @@
             try {
                 const payload = {
                     action: 'admin_save',
-                    username: currentAdminSession.username,
-                    password: currentAdminSession.password,
-                    email: SYNC_EMAIL,
+                    username: sessionAdminCredentials.username,
+                    password: sessionAdminCredentials.password,
                     exportedAt: new Date().toISOString(),
                     families,
                     widows
@@ -2561,27 +2560,31 @@
 
                 const response = await fetch(scriptUrl, {
                     method: 'POST',
+                    cache: 'no-cache',
                     redirect: 'follow',
                     body: JSON.stringify(payload)
                 });
 
-                const result = await response.json();
-                if (result && result.status === 'success') {
-                    updateCloudSyncBadge('تمت المزامنة مع Google Drive');
-                    if (showFeedback) {
-                        showToast('تم حفظ ومزامنة البيانات مع Google Drive بنجاح');
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result && result.status === 'success') {
+                        updateCloudSyncBadge('تمت المزامنة مع Google Drive');
+                        if (showFeedback) {
+                            showToast('تم حفظ ومزامنة البيانات مع Google Drive بنجاح');
+                        }
+                        return;
                     }
-                } else {
-                    updateCloudSyncBadge('فشل التحقق السحابي');
-                    if (showFeedback) {
-                        showToast(result?.message || 'تعذر الحفظ في Google Drive');
-                    }
+                }
+
+                updateCloudSyncBadge('تعذر التحقق من المزامنة السحابية');
+                if (showFeedback) {
+                    showToast('تعذرت المزامنة، تأكد من إعداد صلاحية Anyone في السكربت');
                 }
             } catch (err) {
                 console.error('Sync POST error:', err);
                 updateCloudSyncBadge('تعذر الاتصال السحابي مؤقتاً');
                 if (showFeedback) {
-                    showToast('تعذر الاتصال بالإنترنت، البيانات محفوظة في جوالك');
+                    showToast('تعذر الاتصال بالإنترنت أو الرابط');
                 }
             }
         }
@@ -2589,19 +2592,23 @@
         // جلب أحدث البيانات من Google Drive للإدارة
         async function fetchFromGoogleDrive(showFeedback = false) {
             const scriptUrl = getActiveScriptUrl();
-            if (!scriptUrl || !isAdminAuthenticated) return;
+            if (!scriptUrl || !isAdminAuthenticated || !sessionAdminCredentials.username) return;
 
-            updateCloudSyncBadge('جاري جلب أحدث البيانات...');
             try {
                 const response = await fetch(scriptUrl, {
                     method: 'POST',
+                    cache: 'no-cache',
                     redirect: 'follow',
                     body: JSON.stringify({
                         action: 'admin_fetch',
-                        username: currentAdminSession.username,
-                        password: currentAdminSession.password
+                        username: sessionAdminCredentials.username,
+                        password: sessionAdminCredentials.password
                     })
                 });
+
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
 
                 const data = await response.json();
                 if (data && data.status === 'success' && Array.isArray(data.families)) {
@@ -2621,14 +2628,13 @@
                 }
             } catch (err) {
                 console.warn('Sync fetch warning:', err);
-                updateCloudSyncBadge('تعذر الجلب من السحابة');
                 if (showFeedback) {
-                    showToast('تعذر الاتصال بالسحابة حالياً');
+                    showToast('تعذر جلب البيانات من السحابة');
                 }
             }
         }
 
-        // تصدير ملف Excel مفروز إلى عدة أوراق عمل (شاملة طرود الأرامل)
+        // تصدير ملف Excel مفروز إلى عدة أوراق عمل (يشمل الأسر والأرامل)
         function exportToExcel() {
             try {
                 if (typeof XLSX === 'undefined') {
@@ -2804,24 +2810,22 @@
         async function copyAppUrl() {
             const urlInput = document.getElementById('public-app-url');
             const urlText = urlInput ? urlInput.value : PUBLIC_APP_URL;
-
             try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
+                if (navigator.clipboard && window.isSecureContext) {
                     await navigator.clipboard.writeText(urlText);
                     showToast('تم نسخ رابط التطبيق بنجاح، يمكنك مشاركته الآن');
                     return;
                 }
             } catch (err) {
-                // الانتقال للطريقة البديلة
+                console.warn('Clipboard API fallback:', err);
             }
 
             if (urlInput) {
-                urlInput.focus();
                 urlInput.select();
                 urlInput.setSelectionRange(0, 99999);
                 try {
                     document.execCommand('copy');
-                    showToast('تم نسخ رابط التطبيق بنجاح');
+                    showToast('تم نسخ رابط التطبيق بنجاح، يمكنك مشاركته الآن');
                 } catch (err) {
                     showToast('حدد الرابط واضغط نسخ');
                 }
