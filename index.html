@@ -129,7 +129,7 @@
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         <span>مخيم أصحاب الأرض</span>
-                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v4.1</span>
+                        <span class="text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">v4.2</span>
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">منظومة إدارة السكان</p>
                 </div>
@@ -178,6 +178,15 @@
 
     <!-- المحتوى الرئيسي -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+        <!-- تنبيه في حال الفتح من متصفح داخلي لا يدعم التخزين الدائم -->
+        <div id="storage-warning-banner" class="hidden max-w-5xl mx-auto mb-6 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 rounded-2xl p-4 text-xs sm:text-sm flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div class="space-y-1">
+                <p class="font-extrabold">تنبيه مهم بخصوص الحفظ على الجوال:</p>
+                <p>أنت تفتح التطبيق حالياً من متصفح داخلي مؤقت (مثل متصفح الواتساب) أو في وضع التصفح الخفي. لضمان حفظ البيانات في ذاكرة الجوال بشكل دائم، يرجى الضغط على النقاط الثلاث (⋮) واختيار <strong>"الفتح في متصفح Chrome"</strong>.</p>
+            </div>
+        </div>
 
         <!-- ==================== بوابة الدخول الرئيسية (الواجهة الترحيبية والأزرار الرئيسية) ==================== -->
         <section id="portal-landing-section" class="space-y-8 max-w-5xl mx-auto animate-fade-up">
@@ -446,7 +455,12 @@
                         مربوط تلقائياً بـ Google Drive
                     </span>
                 </div>
-                <span id="last-saved-time" class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">آخر حفظ: الآن</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="syncToGoogleDrive(true)" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-2.5 py-1 rounded-lg transition cursor-pointer">
+                        مزامنة الآن
+                    </button>
+                    <span id="last-saved-time" class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">آخر حفظ: الآن</span>
+                </div>
             </div>
 
             <!-- شريط وزر البحث السريع عن أي ساكن للتعديل أو الإضافة -->
@@ -1052,7 +1066,8 @@
 
             <div class="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-950 dark:text-blue-200 rounded-2xl p-4 text-xs leading-relaxed space-y-1.5">
                 <p class="font-bold">حالة المزامنة السحابية:</p>
-                <p>يتم حفظ كافة البيانات تلقائياً في جوالك، وإرسال نسخة سحابية مشفّرة تلقائياً إلى Google Drive عند أي إضافة أو تعديل.</p>
+                <p>يتم حفظ كافة البيانات تلقائياً في ذاكرة الجوال، وإرسال نسخة سحابية تلقائياً إلى Google Drive عند أي إضافة أو تعديل.</p>
+                <p id="sync-diagnostic-text" class="font-bold text-emerald-700 dark:text-emerald-300 pt-1"></p>
             </div>
 
             <div>
@@ -1060,11 +1075,14 @@
                 <input type="url" id="google-script-url" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr"
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-xs text-left font-mono">
                 <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
-                    <button type="button" onclick="saveScriptUrl()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
-                        حفظ الرابط ومزامنة الآن
+                    <button type="button" onclick="saveScriptUrl()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+                        حفظ ومزامنة الآن
                     </button>
-                    <button type="button" onclick="fetchAdminDataFromCloud(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
-                        جلب التحديثات من السحابة
+                    <button type="button" onclick="testCloudAndStorageConnection()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+                        فحص الاتصال والحفظ
+                    </button>
+                    <button type="button" onclick="fetchAdminDataFromCloud(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+                        جلب من السحابة
                     </button>
                 </div>
             </div>
@@ -1114,6 +1132,7 @@
         // مفاتيح التخزين المحلي وإعدادات الربط السحابي
         const STORAGE_KEY = 'ashab_alard_camp_db_v1';
         const WIDOWS_STORAGE_KEY = 'ashab_alard_widows_db_v1';
+        const PENDING_SYNC_KEY = 'ashab_alard_pending_sync_v1';
         const SCRIPT_URL_KEY = 'ashab_alard_google_script_url_v10';
         const THEME_STORAGE_KEY = 'ashab_alard_theme_mode';
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxsYgYdpyZOZiKj5lZDy7-1-i9YDaaIaq3-wk_uSQURsVMbKhXA5zfX-PO9dwd3qQEI/exec';
@@ -1134,12 +1153,15 @@
         let autoSyncTimer = null;
         let deferredInstallPrompt = null;
         let pendingConfirmCallback = null;
+        let isLocalStorageAvailable = true;
 
         // تهيئة التطبيق عند التحميل
         window.onload = function() {
             initTheme();
+            checkLocalStorageSupport();
             setupPWAManifest();
             setupPWAInstallPrompt();
+            setupLifecycleSyncListeners();
             safeCreateIcons();
             loadFromLocalStorage();
             toggleWifeFields();
@@ -1151,11 +1173,57 @@
             updateCloudSyncBadge();
         };
 
+        // التحقق من دعم ذاكرة التخزين في متصفح الجوال
+        function checkLocalStorageSupport() {
+            try {
+                const testKey = '__camp_storage_test__';
+                localStorage.setItem(testKey, '1');
+                localStorage.removeItem(testKey);
+                isLocalStorageAvailable = true;
+            } catch (e) {
+                isLocalStorageAvailable = false;
+                const banner = document.getElementById('storage-warning-banner');
+                if (banner) banner.classList.remove('hidden');
+            }
+        }
+
+        // مزامنة تلقائية فورية عند مغادرة الصفحة أو تبديل التطبيق على الجوال
+        function setupLifecycleSyncListeners() {
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden' && isAdminAuthenticated && hasPendingCloudSync()) {
+                    syncToGoogleDrive(false);
+                }
+            });
+            window.addEventListener('pagehide', () => {
+                if (isAdminAuthenticated && hasPendingCloudSync()) {
+                    syncToGoogleDrive(false);
+                }
+            });
+        }
+
+        function hasPendingCloudSync() {
+            try {
+                return localStorage.getItem(PENDING_SYNC_KEY) === 'true';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setPendingCloudSync(isPending) {
+            try {
+                localStorage.setItem(PENDING_SYNC_KEY, isPending ? 'true' : 'false');
+            } catch (e) {}
+        }
+
         // تهيئة الوضع المظلم / الفاتح
         function initTheme() {
-            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-            const isDark = savedTheme === 'dark';
-            applyTheme(isDark);
+            try {
+                const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+                const isDark = savedTheme === 'dark';
+                applyTheme(isDark);
+            } catch (e) {
+                applyTheme(false);
+            }
         }
 
         function toggleTheme() {
@@ -1171,12 +1239,12 @@
 
             if (isDark) {
                 htmlEl.classList.add('dark');
-                localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+                try { localStorage.setItem(THEME_STORAGE_KEY, 'dark'); } catch (e) {}
                 if (labelEl) labelEl.textContent = 'الوضع الفاتح';
                 if (iconEl) iconEl.setAttribute('data-lucide', 'sun');
             } else {
                 htmlEl.classList.remove('dark');
-                localStorage.setItem(THEME_STORAGE_KEY, 'light');
+                try { localStorage.setItem(THEME_STORAGE_KEY, 'light'); } catch (e) {}
                 if (labelEl) labelEl.textContent = 'الوضع المظلم';
                 if (iconEl) iconEl.setAttribute('data-lucide', 'moon');
             }
@@ -1326,7 +1394,30 @@
             setTimeout(() => document.getElementById('admin-username-input')?.focus(), 100);
         }
 
-        // تسجيل دخول الإدارة (يتحقق عبر السكربت السحابي مع دعم الوضع المحلي عند انقطاع الإنترنت)
+        // دمج السجلات المحلية والسحابية بذكاء لمنع ضياع أي تعديلات غير مرفوعة
+        function mergeRecordsById(localArr, cloudArr) {
+            const map = new Map();
+            (Array.isArray(cloudArr) ? cloudArr : []).forEach(item => {
+                if (item && item.id) map.set(item.id, item);
+            });
+            (Array.isArray(localArr) ? localArr : []).forEach(item => {
+                if (item && item.id) {
+                    const existing = map.get(item.id);
+                    if (!existing) {
+                        map.set(item.id, item);
+                    } else {
+                        const localTime = new Date(item.updatedAt || item.createdAt || 0).getTime();
+                        const cloudTime = new Date(existing.updatedAt || existing.createdAt || 0).getTime();
+                        if (localTime >= cloudTime) {
+                            map.set(item.id, item);
+                        }
+                    }
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        // تسجيل دخول الإدارة (يتحقق عبر السكربت السحابي مع حماية البيانات المحلية غير المتزامنة)
         async function handleAdminLogin(event) {
             event.preventDefault();
             const username = document.getElementById('admin-username-input').value.trim();
@@ -1340,12 +1431,15 @@
             submitBtn.innerHTML = '<span>جاري التحقق والدخول...</span>';
 
             let authenticated = false;
+            let cloudConnected = false;
+            let shouldPushMergedToCloud = false;
             const scriptUrl = getActiveScriptUrl();
 
             if (scriptUrl) {
                 try {
                     const response = await fetch(scriptUrl, {
                         method: 'POST',
+                        redirect: 'follow',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             action: 'admin_login',
@@ -1356,10 +1450,24 @@
                     const data = await response.json();
                     if (data && data.status === 'success') {
                         authenticated = true;
-                        if (Array.isArray(data.families)) families = data.families;
-                        if (Array.isArray(data.widows)) widows = data.widows;
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(families));
-                        localStorage.setItem(WIDOWS_STORAGE_KEY, JSON.stringify(widows));
+                        cloudConnected = true;
+                        const cloudFamilies = Array.isArray(data.families) ? data.families : [];
+                        const cloudWidows = Array.isArray(data.widows) ? data.widows : [];
+
+                        // إذا كان هناك بيانات محلية غير مرفوعة أو السحابة فارغة والمحلي فيه بيانات -> ندمج ونرفع للسحابة
+                        if (hasPendingCloudSync() || (cloudFamilies.length === 0 && families.length > 0) || (cloudWidows.length === 0 && widows.length > 0)) {
+                            families = mergeRecordsById(families, cloudFamilies);
+                            widows = mergeRecordsById(widows, cloudWidows);
+                            shouldPushMergedToCloud = true;
+                        } else {
+                            families = cloudFamilies;
+                            widows = cloudWidows;
+                        }
+
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(families));
+                            localStorage.setItem(WIDOWS_STORAGE_KEY, JSON.stringify(widows));
+                        } catch (e) {}
                     } else if (data && data.status === 'error') {
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = originalBtnHtml;
@@ -1410,9 +1518,18 @@
             updateStats();
             renderFamilies();
             renderWidows();
-            updateCloudSyncBadge('متصل ومحدّث من Google Drive');
             safeCreateIcons();
-            showToast('مرحباً بك في لوحة الإدارة');
+
+            if (shouldPushMergedToCloud) {
+                await syncToGoogleDrive(false);
+                showToast('تم الدخول ومزامنة البيانات المحلية مع السحابة');
+            } else if (cloudConnected) {
+                updateCloudSyncBadge('متصل ومحدّث من Google Drive');
+                showToast('مرحباً بك في لوحة الإدارة');
+            } else {
+                updateCloudSyncBadge('وضع العمل المحلي (تأكد من الإنترنت/السكربت)');
+                showToast('تم الدخول في الوضع المحلي');
+            }
         }
 
         // تسجيل خروج الإدارة
@@ -1447,7 +1564,9 @@
             if (scriptUrl) {
                 try {
                     const separator = scriptUrl.includes('?') ? '&' : '?';
-                    const response = await fetch(`${scriptUrl}${separator}action=lookup&id=${encodeURIComponent(rawId)}&t=${Date.now()}`);
+                    const response = await fetch(`${scriptUrl}${separator}action=lookup&id=${encodeURIComponent(rawId)}&t=${Date.now()}`, {
+                        redirect: 'follow'
+                    });
                     if (response.ok) {
                         const data = await response.json();
                         if (data && data.status === 'success') {
@@ -1872,7 +1991,8 @@
                         familySize,
                         healthStatus,
                         children,
-                        parcels: [...widowFormTempParcels]
+                        parcels: [...widowFormTempParcels],
+                        updatedAt: new Date().toISOString()
                     };
                 }
                 showToast('تم تحديث بيانات الأرملة');
@@ -1889,7 +2009,8 @@
                     familySize,
                     healthStatus,
                     children,
-                    parcels: [...widowFormTempParcels]
+                    parcels: [...widowFormTempParcels],
+                    createdAt: new Date().toISOString()
                 });
                 showToast('تم تسجيل الأرملة بنجاح');
             }
@@ -2242,7 +2363,8 @@
                     healthStatus,
                     parcels: [...formTempParcels],
                     notes,
-                    createdAt: new Date().toISOString()
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
                 };
                 families.unshift(newFamily);
                 showToast('تم تسجيل الأسرة بنجاح');
@@ -2613,6 +2735,7 @@
                 type,
                 date
             });
+            record.updatedAt = new Date().toISOString();
 
             document.getElementById('modal-parcel-type').value = '';
             saveToLocalStorage();
@@ -2635,6 +2758,7 @@
 
             openConfirmModal('هل تريد حذف سجل هذا الطرد؟', () => {
                 record.parcels = record.parcels.filter(p => p.id !== parcelId);
+                record.updatedAt = new Date().toISOString();
                 saveToLocalStorage();
                 updateStats();
                 if (activeParcelsTargetType === 'widow') {
@@ -2718,22 +2842,26 @@
             document.getElementById('widows-tab-badge').textContent = widowsCount;
         }
 
-        // الحفظ المحلي وجدولة المزامنة السحابية التلقائية
+        // الحفظ المحلي وجدولة المزامنة السحابية التلقائية الفورية
         function saveToLocalStorage() {
+            const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const timeEl = document.getElementById('last-saved-time');
+
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(families));
                 localStorage.setItem(WIDOWS_STORAGE_KEY, JSON.stringify(widows));
-                const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                const timeEl = document.getElementById('last-saved-time');
-                if (timeEl) timeEl.textContent = `آخر حفظ: ${nowStr}`;
-
-                clearTimeout(autoSyncTimer);
-                autoSyncTimer = setTimeout(() => {
-                    syncToGoogleDrive(false);
-                }, 1200);
+                setPendingCloudSync(true);
+                if (timeEl) timeEl.textContent = `آخر حفظ بالجوال: ${nowStr}`;
             } catch (err) {
                 console.error('خطأ في الحفظ المحلي:', err);
+                if (timeEl) timeEl.textContent = 'تنبيه: تعذر الحفظ في ذاكرة المتصفح';
+                showToast('تنبيه: المتصفح يمنع الحفظ المحلي، افتح التطبيق في Chrome');
             }
+
+            clearTimeout(autoSyncTimer);
+            autoSyncTimer = setTimeout(() => {
+                syncToGoogleDrive(false);
+            }, 300);
         }
 
         function loadFromLocalStorage() {
@@ -2750,7 +2878,11 @@
 
         // المزامنة مع Google Drive عبر Google Apps Script
         function getActiveScriptUrl() {
-            return (localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL).trim();
+            try {
+                return (localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL).trim();
+            } catch (e) {
+                return DEFAULT_SCRIPT_URL;
+            }
         }
 
         function updateCloudSyncBadge(statusText) {
@@ -2767,6 +2899,12 @@
         function openSyncModal() {
             const modal = document.getElementById('sync-modal');
             document.getElementById('google-script-url').value = getActiveScriptUrl();
+            const diagEl = document.getElementById('sync-diagnostic-text');
+            if (diagEl) {
+                diagEl.textContent = isLocalStorageAvailable
+                    ? `ذاكرة الجوال: نشطة (${families.length} أسرة، ${widows.length} أرملة)`
+                    : 'ذاكرة الجوال: غير متاحة في هذا المتصفح (افتح في Chrome)';
+            }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             safeCreateIcons();
@@ -2780,9 +2918,37 @@
 
         function saveScriptUrl() {
             const url = document.getElementById('google-script-url').value.trim();
-            localStorage.setItem(SCRIPT_URL_KEY, url);
+            try { localStorage.setItem(SCRIPT_URL_KEY, url); } catch (e) {}
             updateCloudSyncBadge();
             syncToGoogleDrive(true);
+        }
+
+        // فحص الاتصال بالجوال والسحابة
+        async function testCloudAndStorageConnection() {
+            const diagEl = document.getElementById('sync-diagnostic-text');
+            const scriptUrl = getActiveScriptUrl();
+            if (!scriptUrl) {
+                if (diagEl) diagEl.textContent = 'يرجى إدخال رابط السكربت أولاً.';
+                return;
+            }
+
+            if (diagEl) diagEl.textContent = 'جاري فحص الاتصال بـ Google Drive...';
+            try {
+                const separator = scriptUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${scriptUrl}${separator}action=ping&t=${Date.now()}`, { redirect: 'follow' });
+                const data = await res.json();
+                if (data && data.status === 'success') {
+                    const msg = `الاتصال ممتاز! السكربت يعمل (${data.version || ''}) وذاكرة الجوال ${isLocalStorageAvailable ? 'نشطة' : 'معطلة'}.`;
+                    if (diagEl) diagEl.textContent = msg;
+                    showToast('الاتصال بالسحابة ممتاز!');
+                } else {
+                    if (diagEl) diagEl.textContent = 'الرابط استجاب ولكن بصيغة غير متوقعة.';
+                }
+            } catch (err) {
+                const errMsg = 'فشل الاتصال بالرابط: تأكد من نشر السكربت بصلاحية "أي شخص (Anyone)" وتنفيذ "Me".';
+                if (diagEl) diagEl.textContent = errMsg;
+                showToast('تعذر الاتصال بالسكربت السحابي');
+            }
         }
 
         async function syncToGoogleDrive(showFeedback = false) {
@@ -2806,24 +2972,31 @@
 
                 const response = await fetch(scriptUrl, {
                     method: 'POST',
+                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
                 const result = await response.json();
 
                 if (result && result.status === 'success') {
+                    setPendingCloudSync(false);
                     updateCloudSyncBadge('تمت المزامنة مع Google Drive');
+                    const diagEl = document.getElementById('sync-diagnostic-text');
+                    if (diagEl) diagEl.textContent = 'تمت المزامنة السحابية بنجاح في ' + new Date().toLocaleTimeString('ar-EG');
                     if (showFeedback) {
                         showToast('تم حفظ البيانات في Google Drive بنجاح');
                     }
                 } else {
-                    throw new Error(result?.message || 'فشل الحفظ');
+                    throw new Error(result?.message || 'فشل الحفظ في السكربت');
                 }
             } catch (err) {
                 console.error('Sync POST error:', err);
-                updateCloudSyncBadge('محفوظ محلياً (بانتظار الاتصال)');
+                setPendingCloudSync(true);
+                updateCloudSyncBadge('محفوظ بالجوال (تعذرت المزامنة السحابية)');
+                const diagEl = document.getElementById('sync-diagnostic-text');
+                if (diagEl) diagEl.textContent = 'سبب تعذر المزامنة: ' + (err.message || 'تأكد من الإنترنت وصلاحية السكربت');
                 if (showFeedback) {
-                    showToast('تم الحفظ في الجوال، وتعذرت المزامنة السحابية حالياً');
+                    showToast('تم الحفظ في الجوال، وتعذرت المزامنة: ' + (err.message || 'تحقق من الإنترنت'));
                 }
             }
         }
@@ -2837,6 +3010,7 @@
             try {
                 const response = await fetch(scriptUrl, {
                     method: 'POST',
+                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         action: 'admin_fetch',
@@ -2846,11 +3020,22 @@
                 });
                 const data = await response.json();
                 if (data && data.status === 'success') {
-                    if (Array.isArray(data.families)) families = data.families;
-                    if (Array.isArray(data.widows)) widows = data.widows;
+                    const cloudFamilies = Array.isArray(data.families) ? data.families : [];
+                    const cloudWidows = Array.isArray(data.widows) ? data.widows : [];
 
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(families));
-                    localStorage.setItem(WIDOWS_STORAGE_KEY, JSON.stringify(widows));
+                    if (hasPendingCloudSync()) {
+                        families = mergeRecordsById(families, cloudFamilies);
+                        widows = mergeRecordsById(widows, cloudWidows);
+                        await syncToGoogleDrive(false);
+                    } else {
+                        families = cloudFamilies;
+                        widows = cloudWidows;
+                    }
+
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(families));
+                        localStorage.setItem(WIDOWS_STORAGE_KEY, JSON.stringify(widows));
+                    } catch (e) {}
 
                     updateStats();
                     renderFamilies();
